@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="libraryTable">
+  <library name="JavaFX">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.base.jar!/" />
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.controls.jar!/" />
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.fxml.jar!/" />
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.graphics.jar!/" />
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.media.jar!/" />
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.swing.jar!/" />
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/lib/javafx.web.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$PROJECT_DIR$/tools/javafx-sdk-21.0.8/src.zip!/" />
+    </SOURCES>
+  </library>
+</component>
