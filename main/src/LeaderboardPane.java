@@ -31,6 +31,7 @@ public class LeaderboardPane extends VBox {
 
         leaderboardText.setFont(Font.font("Consolas", FontWeight.BOLD, 16));
         leaderboardText.setFill(Color.rgb(20, 58, 88));
+        leaderboardText.setWrappingWidth(430);
 
         backButton.setPrefWidth(220);
         backButton.setFont(Font.font("Verdana", FontWeight.BOLD, 15));

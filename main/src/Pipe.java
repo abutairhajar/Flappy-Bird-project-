@@ -50,12 +50,12 @@ public class Pipe {
         Rectangle rectangle = new Rectangle(x, y, width, height);
         rectangle.setFill(new LinearGradient(
                 0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(12, 135, 52)),
-                new Stop(0.2, Color.rgb(66, 236, 102)),
-                new Stop(0.65, Color.rgb(24, 174, 70)),
-                new Stop(1, Color.rgb(0, 92, 34))
+                new Stop(0, Color.rgb(0, 132, 98)),
+                new Stop(0.18, Color.rgb(80, 255, 181)),
+                new Stop(0.58, Color.rgb(18, 205, 134)),
+                new Stop(1, Color.rgb(0, 104, 84))
         ));
-        rectangle.setStroke(Color.rgb(0, 76, 26));
+        rectangle.setStroke(Color.rgb(0, 80, 63));
         rectangle.setStrokeWidth(4);
         rectangle.setArcWidth(18);
         rectangle.setArcHeight(18);
@@ -66,12 +66,12 @@ public class Pipe {
         Rectangle rectangle = new Rectangle(x, y, width, height);
         rectangle.setFill(new LinearGradient(
                 0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(10, 116, 45)),
-                new Stop(0.23, Color.rgb(110, 255, 118)),
-                new Stop(0.75, Color.rgb(48, 202, 68)),
-                new Stop(1, Color.rgb(0, 100, 35))
+                new Stop(0, Color.rgb(0, 116, 90)),
+                new Stop(0.2, Color.rgb(116, 255, 194)),
+                new Stop(0.72, Color.rgb(34, 216, 149)),
+                new Stop(1, Color.rgb(0, 108, 83))
         ));
-        rectangle.setStroke(Color.rgb(0, 80, 28));
+        rectangle.setStroke(Color.rgb(0, 84, 66));
         rectangle.setStrokeWidth(4);
         rectangle.setArcWidth(20);
         rectangle.setArcHeight(20);
@@ -80,7 +80,7 @@ public class Pipe {
 
     private Rectangle createHighlight(double x, double y, double height) {
         Rectangle rectangle = new Rectangle(x, y, 18, height);
-        rectangle.setFill(Color.rgb(190, 255, 174, 0.55));
+        rectangle.setFill(Color.rgb(210, 255, 237, 0.48));
         rectangle.setArcWidth(10);
         rectangle.setArcHeight(10);
         return rectangle;
