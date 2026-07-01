@@ -1,16 +1,16 @@
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextInputDialog;
-import javafx.scene.layout.GridPane;
+import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.media.AudioClip;
 import javafx.scene.media.Media;
@@ -25,12 +25,8 @@ import javafx.scene.text.Text;
 
 import java.io.File;
 import java.net.URL;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -42,14 +38,13 @@ public class GamePane extends Pane {
 
     private static final double GROUND_HEIGHT = 95;
     private static final double START_PIPE_SPEED = 2.6;
-    private static final double MAX_PIPE_SPEED = 3.4;
-    private static final double MIN_PIPE_GAP = 260;
+    private static final double MAX_PIPE_SPEED = 3.5;
+    private static final double MIN_PIPE_GAP = 255;
     private static final double MAX_PIPE_GAP = 300;
-    private static final double MIN_PIPE_DISTANCE = 420;
+    private static final double MIN_PIPE_DISTANCE = 400;
     private static final double MAX_PIPE_DISTANCE = 500;
-    private static final double FIRST_PIPE_X = 1360;
+    private static final double FIRST_PIPE_X = 1340;
     private static final double NORMAL_PIPE_X = 1040;
-    private static final double GAME_BIRD_SCALE = 0.46;
     private static final Path PLAYERS_FILE = Path.of("players.txt");
 
     private enum Screen {
@@ -64,11 +59,11 @@ public class GamePane extends Pane {
     private final Canvas backgroundCanvas;
     private final GraphicsContext graphics;
     private final Bird bird;
-    private final Bird menuBird;
     private final ArrayList<Pipe> pipes = new ArrayList<>();
-    private final ArrayList<Button> menuButtons = new ArrayList<>();
-    private final ArrayList<Player> players = new ArrayList<>();
     private final Random random = new Random();
+    private final PlayerManager playerManager = new PlayerManager(PLAYERS_FILE);
+    private final MainMenuPane mainMenuPane = new MainMenuPane();
+    private final LeaderboardPane leaderboardPane = new LeaderboardPane();
 
     private Screen currentScreen = Screen.MAIN_MENU;
     private Player currentPlayer;
@@ -77,17 +72,16 @@ public class GamePane extends Pane {
     private double nextPipeDistance;
     private double groundScroll;
     private double animationTime;
+    private boolean gameResultRecorded;
 
-    private Text titleText;
-    private Text scoreText;
-    private Text playerText;
-    private Text messageText;
-    private Text subMessageText;
-    private Text gameOverScoreText;
-    private Text highScoreText;
-    private Text restartText;
-    private Text menuText;
-    private Text leaderboardText;
+    private final Text scoreText;
+    private final Text playerText;
+    private final Text messageText;
+    private final Text subMessageText;
+    private final Text gameOverScoreText;
+    private final Text highScoreText;
+    private final Text restartText;
+    private final Text menuText;
 
     private MediaPlayer backgroundMusic;
     private AudioClip jumpSound;
@@ -104,126 +98,101 @@ public class GamePane extends Pane {
         graphics = backgroundCanvas.getGraphicsContext2D();
         getChildren().add(backgroundCanvas);
 
-        bird = new Bird(230, height / 2.0);
-        bird.getView().setScaleX(GAME_BIRD_SCALE);
-        bird.getView().setScaleY(GAME_BIRD_SCALE);
+        bird = new Bird(240, height / 2.0);
+        bird.getView().setVisible(false);
         getChildren().add(bird.getView());
 
-        menuBird = new Bird(width / 2.0, 275);
-        menuBird.getView().setScaleX(1.25);
-        menuBird.getView().setScaleY(1.25);
-        getChildren().add(menuBird.getView());
+        scoreText = createText("SCORE: 0", 34, Color.WHITE);
+        scoreText.setLayoutX(30);
+        scoreText.setLayoutY(50);
 
-        loadPlayers();
-        createText();
-        createButtons();
+        playerText = createText("Player: none", 20, Color.WHITE);
+        playerText.setLayoutX(30);
+        playerText.setLayoutY(80);
+
+        messageText = createText("", 44, Color.WHITE);
+        messageText.setLayoutX(250);
+        messageText.setLayoutY(320);
+
+        subMessageText = createText("", 24, Color.rgb(255, 248, 180));
+        subMessageText.setLayoutX(250);
+        subMessageText.setLayoutY(360);
+
+        gameOverScoreText = createText("Score: 0", 28, Color.WHITE);
+        gameOverScoreText.setLayoutX(370);
+        gameOverScoreText.setLayoutY(400);
+
+        highScoreText = createText("Highest Score: 0", 28, Color.WHITE);
+        highScoreText.setLayoutX(330);
+        highScoreText.setLayoutY(440);
+
+        restartText = createText("Press R to Restart", 28, Color.WHITE);
+        restartText.setLayoutX(345);
+        restartText.setLayoutY(485);
+
+        menuText = createText("Press M for Main Menu", 24, Color.WHITE);
+        menuText.setLayoutX(332);
+        menuText.setLayoutY(522);
+
+        getChildren().addAll(scoreText, playerText, messageText, subMessageText,
+                gameOverScoreText, highScoreText, restartText, menuText);
+
+        mainMenuPane.setLayoutX((width - 320) / 2.0);
+        mainMenuPane.setLayoutY(165);
+        leaderboardPane.setLayoutX((width - 520) / 2.0);
+        leaderboardPane.setLayoutY(120);
+        getChildren().addAll(mainMenuPane, leaderboardPane);
+
+        wireMenuActions();
         loadSounds();
+        playerManager.loadPlayers();
         setupKeyboard();
         showMainMenu();
         startLoop();
     }
 
-    private void createText() {
-        titleText = createCartoonText("Flappy Bird - Angry Bird", 48, Color.YELLOW);
-        titleText.setLayoutX(215);
-        titleText.setLayoutY(82);
-
-        scoreText = createCartoonText("SCORE: 0", 34, Color.WHITE);
-        scoreText.setLayoutX(35);
-        scoreText.setLayoutY(55);
-
-        playerText = createCartoonText("", 20, Color.WHITE);
-        playerText.setLayoutX(35);
-        playerText.setLayoutY(86);
-
-        messageText = createCartoonText("", 48, Color.WHITE);
-        messageText.setLayoutX(300);
-        messageText.setLayoutY(395);
-
-        subMessageText = createCartoonText("", 30, Color.rgb(255, 245, 160));
-        subMessageText.setLayoutX(405);
-        subMessageText.setLayoutY(438);
-
-        gameOverScoreText = createCartoonText("Score: 0", 28, Color.WHITE);
-        gameOverScoreText.setLayoutX(425);
-        gameOverScoreText.setLayoutY(350);
-
-        highScoreText = createCartoonText("Highest Score: 0", 28, Color.WHITE);
-        highScoreText.setLayoutX(365);
-        highScoreText.setLayoutY(392);
-
-        restartText = createCartoonText("Press R to Restart", 30, Color.WHITE);
-        restartText.setLayoutX(365);
-        restartText.setLayoutY(445);
-
-        menuText = createCartoonText("Press M for Main Menu", 26, Color.WHITE);
-        menuText.setLayoutX(350);
-        menuText.setLayoutY(485);
-
-        leaderboardText = createCartoonText("", 24, Color.WHITE);
-        leaderboardText.setLayoutX(165);
-        leaderboardText.setLayoutY(160);
-
-        getChildren().addAll(titleText, scoreText, playerText, messageText, subMessageText,
-                gameOverScoreText, highScoreText, restartText, menuText, leaderboardText);
-    }
-
-    private Text createCartoonText(String words, int size, Color fill) {
-        Text text = new Text(words);
-        text.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, size));
-        text.setFill(fill);
-        text.setStroke(Color.rgb(45, 45, 45));
-        text.setStrokeWidth(2);
-        return text;
-    }
-
-    private void createButtons() {
-        addMenuButton("1. Create Account", 390, 485, () -> createAccount());
-        addMenuButton("2. Login", 390, 535, () -> login());
-        addMenuButton("3. Leaderboard", 390, 585, () -> showLeaderboard());
-        addMenuButton("4. Exit", 390, 635, () -> Platform.exit());
-    }
-
-    private void addMenuButton(String text, double x, double y, Runnable action) {
-        Button button = new Button(text);
-        button.setLayoutX(x);
-        button.setLayoutY(y);
-        button.setPrefSize(220, 38);
-        button.setFont(Font.font("Verdana", FontWeight.BOLD, 16));
-        button.setStyle(normalButtonStyle());
-        button.setOnMouseEntered(event -> button.setStyle(hoverButtonStyle()));
-        button.setOnMouseExited(event -> button.setStyle(normalButtonStyle()));
-        button.setOnAction(event -> {
-            action.run();
+    private void wireMenuActions() {
+        mainMenuPane.getCreateAccountButton().setOnAction(event -> {
+            createAccount();
             requestFocus();
         });
-        menuButtons.add(button);
-        getChildren().add(button);
+        mainMenuPane.getLoginButton().setOnAction(event -> {
+            login();
+            requestFocus();
+        });
+        mainMenuPane.getStartGameButton().setOnAction(event -> {
+            startNewGame();
+            requestFocus();
+        });
+        mainMenuPane.getLeaderboardButton().setOnAction(event -> {
+            showLeaderboard();
+            requestFocus();
+        });
+        mainMenuPane.getExitButton().setOnAction(event -> Platform.exit());
+        leaderboardPane.getBackButton().setOnAction(event -> {
+            showMainMenu();
+            requestFocus();
+        });
     }
 
-    private String normalButtonStyle() {
-        return "-fx-background-color: linear-gradient(#ffe26a, #ff9b19);"
-                + "-fx-background-radius: 14;"
-                + "-fx-border-color: #8a4a00;"
-                + "-fx-border-width: 3;"
-                + "-fx-border-radius: 14;"
-                + "-fx-text-fill: #3a2400;";
-    }
-
-    private String hoverButtonStyle() {
-        return "-fx-background-color: linear-gradient(#fff5a3, #ffbd31);"
-                + "-fx-background-radius: 14;"
-                + "-fx-border-color: #4f2b00;"
-                + "-fx-border-width: 3;"
-                + "-fx-border-radius: 14;"
-                + "-fx-text-fill: #1f1300;";
+    private Text createText(String value, int size, Color fill) {
+        Text text = new Text(value);
+        text.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, size));
+        text.setFill(fill);
+        text.setStroke(Color.rgb(40, 40, 40));
+        text.setStrokeWidth(1.8);
+        return text;
     }
 
     private void setupKeyboard() {
         setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.SPACE) {
                 if (currentScreen == Screen.MAIN_MENU) {
-                    startNewGame();
+                    if (currentPlayer != null) {
+                        startNewGame();
+                    } else {
+                        showMessage("Login or create an account first.");
+                    }
                 } else if (currentScreen == Screen.PLAYING) {
                     bird.jump();
                     playSound(jumpSound);
@@ -241,32 +210,19 @@ public class GamePane extends Pane {
             if (event.getCode() == KeyCode.ESCAPE && currentScreen == Screen.LEADERBOARD) {
                 showMainMenu();
             }
-
-            if (currentScreen == Screen.MAIN_MENU) {
-                if (event.getCode() == KeyCode.DIGIT1) {
-                    createAccount();
-                } else if (event.getCode() == KeyCode.DIGIT2) {
-                    login();
-                } else if (event.getCode() == KeyCode.DIGIT3) {
-                    showLeaderboard();
-                } else if (event.getCode() == KeyCode.DIGIT4) {
-                    Platform.exit();
-                }
-            }
         });
     }
 
     private void startLoop() {
-        AnimationTimer gameLoop = new AnimationTimer() {
+        AnimationTimer timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
                 animationTime += 0.016;
                 updateGame();
                 drawBackground();
-                animateMenuBird();
             }
         };
-        gameLoop.start();
+        timer.start();
     }
 
     private void updateGame() {
@@ -283,69 +239,42 @@ public class GamePane extends Pane {
         checkCollisions();
     }
 
-    private void animateMenuBird() {
-        if (currentScreen == Screen.MAIN_MENU) {
-            menuBird.getView().setLayoutY(275 + Math.sin(animationTime * 2.2) * 9);
-            menuBird.getView().setRotate(Math.sin(animationTime * 2.2) * 4);
-        }
-    }
-
     private void showMainMenu() {
         currentScreen = Screen.MAIN_MENU;
         clearPipes();
         stopBackgroundMusic();
 
         bird.getView().setVisible(false);
-        menuBird.getView().setVisible(true);
-        setMenuButtonsVisible(true);
-        setGameOverTextVisible(false);
-
-        titleText.setVisible(true);
         scoreText.setVisible(false);
         playerText.setVisible(true);
-        leaderboardText.setVisible(false);
-        messageText.setText("Tap Space To Fly");
-        messageText.setLayoutX(290);
-        messageText.setLayoutY(395);
-        messageText.setVisible(true);
-        subMessageText.setText("Don't Crash!");
-        subMessageText.setLayoutX(400);
-        subMessageText.setVisible(true);
-        updatePlayerText();
-        requestFocus();
-    }
+        gameOverScoreText.setVisible(false);
+        highScoreText.setVisible(false);
+        restartText.setVisible(false);
+        menuText.setVisible(false);
 
-    private void startNewGame() {
+        messageText.setText("Ready to Fly?");
+        messageText.setLayoutX(330);
+        messageText.setLayoutY(130);
+        messageText.setVisible(true);
+
+        subMessageText.setText(currentPlayer == null
+                ? "Create an account or login, then press Start Game."
+                : "Press Start Game or SPACE to begin.");
+        subMessageText.setLayoutX(185);
+        subMessageText.setLayoutY(165);
+        subMessageText.setVisible(true);
+
+        mainMenuPane.setVisible(true);
+        leaderboardPane.setVisible(false);
+
         if (currentPlayer == null) {
-            loadPlayers();
+            mainMenuPane.showLoggedOutState();
+            playerText.setText("Player: none");
+        } else {
+            mainMenuPane.showLoggedInState(currentPlayer);
+            playerText.setText("Player: " + currentPlayer.getName() + "   ID: " + currentPlayer.getIdNumber());
         }
 
-        currentScreen = Screen.PLAYING;
-        clearPipes();
-        setMenuButtonsVisible(false);
-        setGameOverTextVisible(false);
-
-        score = 0;
-        pipePairsCreated = 0;
-        nextPipeDistance = MAX_PIPE_DISTANCE;
-
-        currentPlayer.gamesPlayed++;
-        savePlayers();
-
-        bird.reset(230, height / 2.0);
-        bird.getView().setVisible(true);
-        menuBird.getView().setVisible(false);
-        addPipe(FIRST_PIPE_X);
-
-        titleText.setVisible(false);
-        scoreText.setText("SCORE: 0");
-        scoreText.setVisible(true);
-        playerText.setVisible(true);
-        leaderboardText.setVisible(false);
-        messageText.setVisible(false);
-        subMessageText.setVisible(false);
-        updatePlayerText();
-        playBackgroundMusic();
         requestFocus();
     }
 
@@ -355,51 +284,99 @@ public class GamePane extends Pane {
         stopBackgroundMusic();
 
         bird.getView().setVisible(false);
-        menuBird.getView().setVisible(false);
-        setMenuButtonsVisible(false);
-        setGameOverTextVisible(false);
+        mainMenuPane.setVisible(false);
+        leaderboardPane.setVisible(true);
+        leaderboardPane.updatePlayers(playerManager.getTopPlayers());
 
-        titleText.setVisible(true);
         scoreText.setVisible(false);
         playerText.setVisible(false);
-        messageText.setText("LEADERBOARD");
-        messageText.setLayoutX(315);
-        messageText.setLayoutY(112);
-        messageText.setVisible(true);
-        subMessageText.setText("Press ESC for Main Menu");
-        subMessageText.setLayoutX(325);
-        subMessageText.setLayoutY(675);
-        subMessageText.setVisible(true);
-        leaderboardText.setText(buildLeaderboardText());
-        leaderboardText.setVisible(true);
+        gameOverScoreText.setVisible(false);
+        highScoreText.setVisible(false);
+        restartText.setVisible(false);
+        menuText.setVisible(false);
+
+        messageText.setText("");
+        subMessageText.setText("");
         requestFocus();
     }
 
-    private void setGameOverTextVisible(boolean visible) {
-        gameOverScoreText.setVisible(visible);
-        highScoreText.setVisible(visible);
-        restartText.setVisible(visible);
-        menuText.setVisible(visible);
+    private void startNewGame() {
+        if (currentPlayer == null) {
+            showMessage("Login or create an account first.");
+            return;
+        }
+
+        currentScreen = Screen.PLAYING;
+        gameResultRecorded = false;
+        clearPipes();
+
+        score = 0;
+        pipePairsCreated = 0;
+        nextPipeDistance = MAX_PIPE_DISTANCE;
+
+        bird.reset(240, height / 2.0);
+        bird.getView().setVisible(true);
+        addPipe(FIRST_PIPE_X);
+
+        mainMenuPane.setVisible(false);
+        leaderboardPane.setVisible(false);
+        messageText.setVisible(false);
+        subMessageText.setVisible(false);
+
+        scoreText.setText("SCORE: 0");
+        scoreText.setVisible(true);
+        playerText.setText("Player: " + currentPlayer.getName() + "   ID: " + currentPlayer.getIdNumber());
+        playerText.setVisible(true);
+        gameOverScoreText.setVisible(false);
+        highScoreText.setVisible(false);
+        restartText.setVisible(false);
+        menuText.setVisible(false);
+
+        playBackgroundMusic();
+        requestFocus();
     }
 
-    private void setMenuButtonsVisible(boolean visible) {
-        for (Button button : menuButtons) {
-            button.setVisible(visible);
-            button.setManaged(visible);
+    private void endGame() {
+        if (currentScreen == Screen.GAME_OVER) {
+            return;
         }
+
+        currentScreen = Screen.GAME_OVER;
+        stopBackgroundMusic();
+        playSound(deathSound);
+
+        if (!gameResultRecorded && currentPlayer != null) {
+            currentPlayer.recordGame(score, score > 0);
+            playerManager.savePlayers();
+            gameResultRecorded = true;
+        }
+
+        messageText.setText("GAME OVER");
+        messageText.setLayoutX(340);
+        messageText.setLayoutY(310);
+        messageText.setVisible(true);
+        subMessageText.setText("The pipes won this round.");
+        subMessageText.setLayoutX(340);
+        subMessageText.setLayoutY(345);
+        subMessageText.setVisible(true);
+
+        gameOverScoreText.setText("Score: " + score);
+        highScoreText.setText("Highest Score: " + (currentPlayer == null ? 0 : currentPlayer.getHighestScore()));
+        gameOverScoreText.setVisible(true);
+        highScoreText.setVisible(true);
+        restartText.setVisible(true);
+        menuText.setVisible(true);
     }
 
     private void movePipes() {
-        Iterator<Pipe> iterator = pipes.iterator();
-        while (iterator.hasNext()) {
-            Pipe pipe = iterator.next();
+        pipes.removeIf(pipe -> {
             pipe.move(getPipeSpeed());
-
             if (pipe.isOffScreen()) {
                 getChildren().remove(pipe.getView());
-                iterator.remove();
+                return true;
             }
-        }
+            return false;
+        });
     }
 
     private void addPipeIfNeeded() {
@@ -424,7 +401,6 @@ public class GamePane extends Pane {
         pipePairsCreated++;
         nextPipeDistance = choosePipeDistance();
 
-        // Pipes sit above the painted background and behind the bird/UI.
         getChildren().add(1, pipe.getView());
     }
 
@@ -432,23 +408,20 @@ public class GamePane extends Pane {
         if (pipePairsCreated < 2) {
             return MAX_PIPE_GAP;
         }
-
         return MIN_PIPE_GAP + random.nextDouble() * (MAX_PIPE_GAP - MIN_PIPE_GAP);
     }
 
     private double chooseGapCenter(double gapHeight) {
         if (pipePairsCreated == 0) {
-            return 355;
+            return 350;
         }
-
         if (pipePairsCreated == 1) {
-            return 385;
+            return 390;
         }
 
         double groundTop = height - GROUND_HEIGHT;
         double minCenter = Math.max(220, gapHeight / 2 + 80);
         double maxCenter = Math.min(500, groundTop - gapHeight / 2 - 80);
-
         return minCenter + random.nextDouble() * (maxCenter - minCenter);
     }
 
@@ -456,7 +429,6 @@ public class GamePane extends Pane {
         if (pipePairsCreated <= 2) {
             return MAX_PIPE_DISTANCE;
         }
-
         return MIN_PIPE_DISTANCE + random.nextDouble() * (MAX_PIPE_DISTANCE - MIN_PIPE_DISTANCE);
     }
 
@@ -484,37 +456,11 @@ public class GamePane extends Pane {
         }
 
         for (Pipe pipe : pipes) {
-            boolean hitTopPipe = bird.getBounds().intersects(pipe.getTopBounds());
-            boolean hitBottomPipe = bird.getBounds().intersects(pipe.getBottomBounds());
-
-            if (hitTopPipe || hitBottomPipe) {
+            if (bird.getBounds().intersects(pipe.getTopBounds()) || bird.getBounds().intersects(pipe.getBottomBounds())) {
                 endGame();
                 return;
             }
         }
-    }
-
-    private void endGame() {
-        if (currentScreen == Screen.GAME_OVER) {
-            return;
-        }
-
-        currentScreen = Screen.GAME_OVER;
-        stopBackgroundMusic();
-        playSound(deathSound);
-
-        currentPlayer.addScore(score);
-        savePlayers();
-
-        messageText.setText("GAME OVER");
-        messageText.setLayoutX(350);
-        messageText.setLayoutY(300);
-        messageText.setVisible(true);
-        subMessageText.setVisible(false);
-        gameOverScoreText.setText("Score: " + score);
-        highScoreText.setText("Highest Score: " + currentPlayer.highestScore);
-        setGameOverTextVisible(true);
-        updatePlayerText();
     }
 
     private void clearPipes() {
@@ -527,202 +473,183 @@ public class GamePane extends Pane {
     private void drawBackground() {
         drawSky();
         drawClouds();
-        drawHillsAndCity();
+        drawHillsAndTrees();
         drawGround();
     }
 
     private void drawSky() {
         graphics.setFill(new LinearGradient(
                 0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(82, 196, 255)),
-                new Stop(0.62, Color.rgb(147, 224, 255)),
-                new Stop(1, Color.rgb(198, 244, 255))
+                new Stop(0, Color.rgb(72, 180, 255)),
+                new Stop(0.6, Color.rgb(150, 225, 255)),
+                new Stop(1, Color.rgb(224, 247, 255))
         ));
         graphics.fillRect(0, 0, width, height);
     }
 
     private void drawClouds() {
         graphics.setFill(Color.rgb(255, 255, 255, 0.95));
-        drawCloud(90 + Math.sin(animationTime * 0.35) * 16, 135, 1.05);
-        drawCloud(390 + Math.sin(animationTime * 0.28) * 14, 92, 0.85);
-        drawCloud(720 + Math.sin(animationTime * 0.22) * 20, 150, 1.15);
-        drawCloud(835 + Math.sin(animationTime * 0.3) * 10, 75, 0.7);
+        drawCloud(90 + Math.sin(animationTime * 0.28) * 18, 95, 1.0);
+        drawCloud(355 + Math.sin(animationTime * 0.24) * 14, 155, 0.9);
+        drawCloud(680 + Math.sin(animationTime * 0.18) * 22, 80, 1.1);
     }
 
     private void drawCloud(double x, double y, double scale) {
-        graphics.fillOval(x, y, 76 * scale, 38 * scale);
-        graphics.fillOval(x + 30 * scale, y - 24 * scale, 74 * scale, 60 * scale);
-        graphics.fillOval(x + 82 * scale, y, 82 * scale, 40 * scale);
-        graphics.setFill(Color.rgb(210, 240, 255, 0.35));
-        graphics.fillOval(x + 17 * scale, y + 25 * scale, 126 * scale, 15 * scale);
-        graphics.setFill(Color.rgb(255, 255, 255, 0.95));
+        graphics.fillOval(x, y, 90 * scale, 42 * scale);
+        graphics.fillOval(x + 35 * scale, y - 18 * scale, 78 * scale, 56 * scale);
+        graphics.fillOval(x + 82 * scale, y, 86 * scale, 40 * scale);
     }
 
-    private void drawHillsAndCity() {
+    private void drawHillsAndTrees() {
         double groundTop = height - GROUND_HEIGHT;
 
-        graphics.setFill(Color.rgb(92, 203, 74));
-        graphics.fillOval(-115, groundTop - 140, 440, 240);
-        graphics.setFill(Color.rgb(72, 184, 80));
-        graphics.fillOval(210, groundTop - 160, 500, 270);
-        graphics.setFill(Color.rgb(105, 216, 91));
-        graphics.fillOval(610, groundTop - 130, 450, 225);
+        graphics.setFill(Color.rgb(94, 201, 88));
+        graphics.fillOval(-120, groundTop - 140, 440, 230);
+        graphics.setFill(Color.rgb(73, 184, 87));
+        graphics.fillOval(180, groundTop - 180, 520, 290);
+        graphics.setFill(Color.rgb(105, 214, 95));
+        graphics.fillOval(620, groundTop - 135, 430, 220);
 
-        graphics.setFill(Color.rgb(67, 164, 123));
-        for (int i = 0; i < 11; i++) {
-            double buildingX = i * 96 + 8;
-            double buildingHeight = 55 + (i % 4) * 20;
-            graphics.fillRoundRect(buildingX, groundTop - buildingHeight, 62, buildingHeight, 8, 8);
-            graphics.setFill(Color.rgb(255, 240, 130, 0.7));
-            graphics.fillRect(buildingX + 12, groundTop - buildingHeight + 18, 9, 10);
-            graphics.fillRect(buildingX + 36, groundTop - buildingHeight + 34, 9, 10);
-            graphics.setFill(Color.rgb(67, 164, 123));
+        for (int i = 0; i < 9; i++) {
+            double treeX = 55 + i * 105;
+            graphics.setFill(Color.rgb(101, 72, 38));
+            graphics.fillRoundRect(treeX, groundTop - 65, 16, 65, 8, 8);
+            graphics.setFill(Color.rgb(39, 142, 62));
+            graphics.fillOval(treeX - 22, groundTop - 118, 62, 54);
+            graphics.fillOval(treeX - 6, groundTop - 132, 54, 50);
         }
     }
 
     private void drawGround() {
         double groundTop = height - GROUND_HEIGHT;
 
-        graphics.setFill(Color.rgb(48, 174, 55));
+        graphics.setFill(Color.rgb(53, 174, 57));
         graphics.fillRect(0, groundTop, width, 28);
 
-        graphics.setFill(Color.rgb(105, 213, 65));
-        for (double x = -groundScroll; x < width; x += 32) {
-            graphics.fillOval(x, groundTop + 4, 30, 16);
+        graphics.setFill(Color.rgb(128, 218, 77));
+        for (double x = -groundScroll; x < width; x += 30) {
+            graphics.fillOval(x, groundTop + 4, 30, 14);
         }
 
         graphics.setFill(new LinearGradient(
                 0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(239, 206, 112)),
-                new Stop(1, Color.rgb(204, 159, 79))
+                new Stop(0, Color.rgb(227, 202, 119)),
+                new Stop(1, Color.rgb(188, 146, 70))
         ));
         graphics.fillRect(0, groundTop + 28, width, GROUND_HEIGHT - 28);
-
-        graphics.setFill(Color.rgb(173, 125, 58, 0.8));
-        for (double x = -groundScroll; x < width; x += 48) {
-            graphics.fillRoundRect(x, groundTop + 55, 24, 6, 5, 5);
-            graphics.fillOval(x + 29, groundTop + 75, 8, 5);
-        }
     }
 
     private void createAccount() {
-        Optional<AccountCredentials> result = showCredentialsDialog(
-                "Create Account",
-                "Create a new player account",
-                "Create"
-        );
+        Optional<AccountDetails> result = showAccountDialog("Create Account", "Create a new player account", true);
         if (result.isEmpty()) {
             return;
         }
 
-        String username = result.get().username();
-        String password = result.get().password();
-
-        if (findPlayerByUsername(username) != null) {
-            showMessage("That username already exists.");
+        AccountDetails details = result.get();
+        if (playerManager.findByName(details.name()) != null) {
+            showMessage("That name already exists.");
+            return;
+        }
+        if (playerManager.findByIdNumber(details.idNumber()) != null) {
+            showMessage("That ID number already exists.");
             return;
         }
 
-        Player player = new Player(username, password);
-        players.add(player);
-        currentPlayer = player;
-        savePlayers();
-        updatePlayerText();
-        showMessage("Account created for " + player.username + ".");
+        currentPlayer = playerManager.createPlayer(details.name(), details.idNumber(), details.password());
+        if (currentPlayer == null) {
+            showMessage("Could not create the account.");
+            return;
+        }
+
+        mainMenuPane.showLoggedInState(currentPlayer);
+        showMessage("Account created. You can press Start Game now.");
+        showMainMenu();
     }
 
     private void login() {
-        Optional<AccountCredentials> result = showCredentialsDialog(
-                "Login",
-                "Login with your username and password",
-                "Login"
-        );
+        Optional<AccountDetails> result = showAccountDialog("Login", "Login with your name and password", false);
         if (result.isEmpty()) {
             return;
         }
 
-        String username = result.get().username();
-        String password = result.get().password();
-        Player player = findPlayerByUsername(username);
-
+        AccountDetails details = result.get();
+        Player player = playerManager.login(details.name(), details.password());
         if (player == null) {
-            showMessage("No account found for username: " + username);
-            return;
-        }
-
-        if (!player.password.equals(password)) {
-            showMessage("Incorrect password.");
+            showMessage("Wrong name or password.");
             return;
         }
 
         currentPlayer = player;
-        updatePlayerText();
-        showMessage("Welcome back, " + player.username + "!");
+        mainMenuPane.showLoggedInState(currentPlayer);
+        showMessage("Login successful. Press Start Game or SPACE.");
+        showMainMenu();
     }
 
-    private String buildLeaderboardText() {
-        ArrayList<Player> sortedPlayers = new ArrayList<>(players);
-        sortedPlayers.sort(Comparator.comparingInt((Player player) -> player.highestScore).reversed());
+    private Optional<AccountDetails> showAccountDialog(String title, String header, boolean includeId) {
+        Dialog<AccountDetails> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.setHeaderText(header);
 
-        StringBuilder text = new StringBuilder();
-        text.append(String.format("%-18s %-15s %-13s%n",
-                "Username", "Highest Score", "Games Played"));
-        text.append("--------------------------------------------------\n");
+        ButtonType submitButton = new ButtonType(title, ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(submitButton, ButtonType.CANCEL);
 
-        int count = Math.min(10, sortedPlayers.size());
-        for (int i = 0; i < count; i++) {
-            Player player = sortedPlayers.get(i);
-            text.append(String.format("%-18s %-15d %-13d%n",
-                    player.username, player.highestScore, player.gamesPlayed));
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setAlignment(Pos.CENTER_LEFT);
+
+        TextField nameField = new TextField();
+        TextField idField = new TextField();
+        PasswordField passwordField = new PasswordField();
+
+        nameField.setPromptText("Name");
+        idField.setPromptText("ID Number");
+        passwordField.setPromptText("Password");
+
+        grid.add(createDialogLabel("Name:"), 0, 0);
+        grid.add(nameField, 1, 0);
+
+        if (includeId) {
+            grid.add(createDialogLabel("ID Number:"), 0, 1);
+            grid.add(idField, 1, 1);
+            grid.add(createDialogLabel("Password:"), 0, 2);
+            grid.add(passwordField, 1, 2);
+        } else {
+            grid.add(createDialogLabel("Password:"), 0, 1);
+            grid.add(passwordField, 1, 1);
         }
 
-        if (count == 0) {
-            text.append("No players yet.");
-        }
-
-        return text.toString();
-    }
-
-    private void loadPlayers() {
-        players.clear();
-
-        try {
-            if (Files.exists(PLAYERS_FILE)) {
-                List<String> lines = Files.readAllLines(PLAYERS_FILE);
-                for (String line : lines) {
-                    Player player = Player.fromLine(line);
-                    if (player != null) {
-                        players.add(player);
-                    }
-                }
-            }
-        } catch (Exception exception) {
-            System.out.println("Could not load players.txt");
-        }
-
-        if (players.isEmpty()) {
-            players.add(new Player("Guest", "guest"));
-        }
-
-        currentPlayer = players.get(0);
-    }
-
-    private void savePlayers() {
-        try {
-            ArrayList<String> lines = new ArrayList<>();
-            for (Player player : players) {
-                lines.add(player.toLine());
+        dialog.getDialogPane().setContent(grid);
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType != submitButton) {
+                return null;
             }
 
-            Files.write(PLAYERS_FILE, lines, StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING);
-        } catch (Exception exception) {
-            System.out.println("Could not save players.txt");
+            String name = Player.clean(nameField.getText());
+            String idNumber = Player.clean(idField.getText());
+            String password = Player.clean(passwordField.getText());
+
+            if (name.isEmpty() || password.isEmpty() || (includeId && idNumber.isEmpty())) {
+                return null;
+            }
+
+            return new AccountDetails(name, idNumber, password);
+        });
+
+        Optional<AccountDetails> result = dialog.showAndWait();
+        boolean hasTypedData = !nameField.getText().isBlank() || !passwordField.getText().isBlank() || !idField.getText().isBlank();
+        if (result.isEmpty() && hasTypedData) {
+            showMessage(includeId
+                    ? "Name, ID number, and password are all required."
+                    : "Name and password are required.");
         }
+        return result;
     }
 
-    private void updatePlayerText() {
-        playerText.setText("Player: " + currentPlayer.username);
+    private Text createDialogLabel(String text) {
+        Text label = new Text(text);
+        label.setFont(Font.font("Verdana", FontWeight.BOLD, 13));
+        return label;
     }
 
     private void showMessage(String message) {
@@ -746,8 +673,7 @@ public class GamePane extends Pane {
         }
 
         try {
-            Media media = new Media(source);
-            MediaPlayer player = new MediaPlayer(media);
+            MediaPlayer player = new MediaPlayer(new Media(source));
             player.setVolume(0.22);
             player.setCycleCount(MediaPlayer.INDEFINITE);
             return player;
@@ -798,6 +724,7 @@ public class GamePane extends Pane {
 
     private void playBackgroundMusic() {
         if (backgroundMusic != null) {
+            backgroundMusic.stop();
             backgroundMusic.play();
         }
     }
@@ -814,119 +741,6 @@ public class GamePane extends Pane {
         }
     }
 
-    private Optional<AccountCredentials> showCredentialsDialog(String title, String header, String buttonText) {
-        Dialog<AccountCredentials> dialog = new Dialog<>();
-        dialog.setTitle(title);
-        dialog.setHeaderText(header);
-        ButtonType submitButton = new ButtonType(buttonText, ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(
-                submitButton,
-                ButtonType.CANCEL
-        );
-
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-
-        javafx.scene.control.TextField usernameField = new javafx.scene.control.TextField();
-        PasswordField passwordField = new PasswordField();
-        usernameField.setPromptText("Username");
-        passwordField.setPromptText("Password");
-
-        grid.add(new Text("Username:"), 0, 0);
-        grid.add(usernameField, 1, 0);
-        grid.add(new Text("Password:"), 0, 1);
-        grid.add(passwordField, 1, 1);
-        dialog.getDialogPane().setContent(grid);
-
-        dialog.setResultConverter(buttonType -> {
-            if (buttonType != submitButton) {
-                return null;
-            }
-
-            String username = Player.clean(usernameField.getText());
-            String password = Player.clean(passwordField.getText());
-            if (username.isEmpty() || password.isEmpty()) {
-                return null;
-            }
-
-            return new AccountCredentials(username, password);
-        });
-
-        Optional<AccountCredentials> result = dialog.showAndWait();
-        if (result.isEmpty() && (!usernameField.getText().isBlank() || !passwordField.getText().isBlank())) {
-            showMessage("Username and password are required.");
-        }
-        return result;
-    }
-
-    private Player findPlayerByUsername(String username) {
-        for (Player player : players) {
-            if (player.username.equalsIgnoreCase(username)) {
-                return player;
-            }
-        }
-        return null;
-    }
-
-    private record AccountCredentials(String username, String password) {
-    }
-
-    private static class Player {
-        private String username;
-        private String password;
-        private int highestScore;
-        private int gamesPlayed;
-        private final ArrayList<Integer> scoreHistory = new ArrayList<>();
-
-        private Player(String username, String password) {
-            this.username = clean(username);
-            this.password = clean(password);
-        }
-
-        private void addScore(int score) {
-            highestScore = Math.max(highestScore, score);
-            scoreHistory.add(score);
-        }
-
-        private String toLine() {
-            StringBuilder history = new StringBuilder();
-            for (int i = 0; i < scoreHistory.size(); i++) {
-                if (i > 0) {
-                    history.append(",");
-                }
-                history.append(scoreHistory.get(i));
-            }
-
-            return username + "|" + password + "|" + highestScore + "|" + gamesPlayed + "|" + history;
-        }
-
-        private static Player fromLine(String line) {
-            String[] parts = line.split("\\|", -1);
-            if (parts.length < 4) {
-                return null;
-            }
-
-            Player player = new Player(parts[0], parts[1]);
-            try {
-                player.highestScore = Integer.parseInt(parts[2]);
-                player.gamesPlayed = Integer.parseInt(parts[3]);
-
-                if (parts.length >= 5 && !parts[4].isEmpty()) {
-                    String[] scores = parts[4].split(",");
-                    for (String score : scores) {
-                        player.scoreHistory.add(Integer.parseInt(score));
-                    }
-                }
-            } catch (NumberFormatException exception) {
-                return null;
-            }
-
-            return player;
-        }
-
-        private static String clean(String text) {
-            return text.replace("|", "").replace(",", "").trim();
-        }
+    private record AccountDetails(String name, String idNumber, String password) {
     }
 }

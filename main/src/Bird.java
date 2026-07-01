@@ -1,6 +1,10 @@
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -11,117 +15,136 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 
+import java.io.File;
+import java.net.URL;
+
 public class Bird {
 
-    private final Group body;
+    private static final double SPRITE_WIDTH = 52;
+    private static final double HITBOX_WIDTH = 34;
+    private static final double HITBOX_HEIGHT = 28;
+
+    private final Group root = new Group();
+    private final Group fallbackShape = new Group();
     private double velocityY;
 
     public Bird(double x, double y) {
-        body = new Group();
-        createCartoonBird();
+        Node visual = createVisual();
+        root.getChildren().add(visual);
         setPosition(x, y);
     }
 
-    private void createCartoonBird() {
-        // Original angry red bird inspired by arcade cartoon style.
-        // It is built from simple JavaFX shapes, not copied image assets.
+    private Node createVisual() {
+        Image sprite = loadSprite();
+        if (sprite != null) {
+            ImageView imageView = new ImageView(sprite);
+            imageView.setPreserveRatio(true);
+            imageView.setFitWidth(SPRITE_WIDTH);
+            imageView.setTranslateX(-SPRITE_WIDTH / 2.0);
+            imageView.setTranslateY(-SPRITE_WIDTH / 2.0);
+
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(7);
+            shadow.setOffsetY(3);
+            shadow.setColor(Color.rgb(90, 0, 0, 0.35));
+            imageView.setEffect(shadow);
+            return imageView;
+        }
+
+        createFallbackBird();
+        return fallbackShape;
+    }
+
+    private Image loadSprite() {
+        URL resource = getClass().getResource("/images/bird.png");
+        if (resource != null) {
+            return new Image(resource.toExternalForm(), true);
+        }
+
+        String[] paths = {
+                "src/main/resources/images/bird.png",
+                "main/src/main/resources/images/bird.png"
+        };
+
+        for (String path : paths) {
+            File file = new File(path);
+            if (file.exists()) {
+                return new Image(file.toURI().toString(), true);
+            }
+        }
+
+        return null;
+    }
+
+    private void createFallbackBird() {
         DropShadow softShadow = new DropShadow();
         softShadow.setRadius(8);
         softShadow.setOffsetY(3);
         softShadow.setColor(Color.rgb(90, 0, 0, 0.35));
-        body.setEffect(softShadow);
+        fallbackShape.setEffect(softShadow);
 
         Polygon tail = new Polygon(
-                -34, -8,
-                -58, -21,
-                -48, -2,
-                -61, 13,
-                -34, 10
+                -20, -5,
+                -35, -13,
+                -29, -1,
+                -36, 9,
+                -20, 7
         );
         tail.setFill(Color.rgb(150, 12, 22));
         tail.setStroke(Color.rgb(95, 0, 10));
-        tail.setStrokeWidth(2.5);
+        tail.setStrokeWidth(2);
 
-        Circle roundBody = new Circle(0, 0, 40);
-        roundBody.setFill(new RadialGradient(
+        Circle body = new Circle(0, 0, 24);
+        body.setFill(new RadialGradient(
                 0, 0,
-                -0.35, -0.35,
+                -0.3, -0.3,
                 0.9,
                 true,
                 CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(255, 92, 72)),
+                new Stop(0, Color.rgb(255, 100, 75)),
                 new Stop(0.55, Color.rgb(220, 30, 38)),
                 new Stop(1, Color.rgb(150, 10, 24))
         ));
-        roundBody.setStroke(Color.rgb(105, 0, 15));
-        roundBody.setStrokeWidth(3);
+        body.setStroke(Color.rgb(105, 0, 15));
+        body.setStrokeWidth(2.4);
 
-        Ellipse belly = new Ellipse(4, 17, 23, 13);
-        belly.setFill(Color.rgb(255, 210, 133));
-        belly.setStroke(Color.rgb(170, 70, 30));
-        belly.setStrokeWidth(1.5);
-
-        Ellipse leftWing = new Ellipse(-24, 7, 11, 23);
-        leftWing.setFill(Color.rgb(180, 15, 28));
-        leftWing.setStroke(Color.rgb(100, 0, 12));
-        leftWing.setStrokeWidth(2);
-        leftWing.setRotate(-28);
-
-        Polygon topFeatherOne = new Polygon(-17, -34, -9, -62, 1, -35);
-        Polygon topFeatherTwo = new Polygon(-1, -37, 13, -63, 15, -32);
-        topFeatherOne.setFill(Color.rgb(170, 10, 22));
-        topFeatherTwo.setFill(Color.rgb(190, 15, 24));
-        topFeatherOne.setStroke(Color.rgb(90, 0, 10));
-        topFeatherTwo.setStroke(Color.rgb(90, 0, 10));
-        topFeatherOne.setStrokeWidth(2);
-        topFeatherTwo.setStrokeWidth(2);
-
-        Polygon beakTop = new Polygon(28, -7, 61, 0, 28, 10);
+        Polygon beakTop = new Polygon(12, -5, 36, 0, 12, 7);
         beakTop.setFill(new LinearGradient(
                 0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.rgb(255, 235, 79)),
                 new Stop(1, Color.rgb(255, 139, 0))
         ));
-        beakTop.setStroke(Color.rgb(135, 75, 0));
-        beakTop.setStrokeWidth(2);
 
-        Polygon beakBottom = new Polygon(27, 7, 53, 18, 25, 22);
+        Polygon beakBottom = new Polygon(11, 5, 28, 14, 10, 15);
         beakBottom.setFill(Color.rgb(239, 118, 0));
-        beakBottom.setStroke(Color.rgb(135, 75, 0));
-        beakBottom.setStrokeWidth(2);
 
-        Circle leftEye = new Circle(6, -12, 12, Color.WHITE);
-        Circle rightEye = new Circle(25, -12, 12, Color.WHITE);
-        leftEye.setStroke(Color.rgb(35, 35, 35));
-        rightEye.setStroke(Color.rgb(35, 35, 35));
-        leftEye.setStrokeWidth(2);
-        rightEye.setStrokeWidth(2);
+        Circle leftEye = new Circle(4, -8, 7, Color.WHITE);
+        Circle rightEye = new Circle(16, -8, 7, Color.WHITE);
+        Circle leftPupil = new Circle(6, -6, 2.4, Color.BLACK);
+        Circle rightPupil = new Circle(14, -6, 2.4, Color.BLACK);
 
-        Circle leftPupil = new Circle(10, -10, 4, Color.BLACK);
-        Circle rightPupil = new Circle(21, -10, 4, Color.BLACK);
-
-        Rectangle leftBrow = new Rectangle(-2, -30, 31, 8);
-        Rectangle rightBrow = new Rectangle(16, -30, 31, 8);
+        Rectangle leftBrow = new Rectangle(-1, -18, 18, 4);
+        Rectangle rightBrow = new Rectangle(10, -18, 18, 4);
         leftBrow.setFill(Color.BLACK);
         rightBrow.setFill(Color.BLACK);
         leftBrow.setRotate(18);
-        rightBrow.setRotate(-22);
+        rightBrow.setRotate(-18);
 
-        Ellipse shine = new Ellipse(-13, -18, 12, 7);
-        shine.setFill(Color.rgb(255, 180, 170, 0.45));
-        shine.setRotate(-30);
+        Polygon featherOne = new Polygon(-10, -20, -4, -37, 1, -21);
+        Polygon featherTwo = new Polygon(0, -21, 8, -37, 10, -20);
+        featherOne.setFill(Color.rgb(170, 10, 22));
+        featherTwo.setFill(Color.rgb(190, 15, 24));
 
-        body.getChildren().addAll(tail, topFeatherOne, topFeatherTwo, roundBody,
-                shine, leftWing, belly, beakTop, beakBottom, leftEye, rightEye,
-                leftPupil, rightPupil, leftBrow, rightBrow);
+        fallbackShape.getChildren().addAll(
+                tail, featherOne, featherTwo, body, beakTop, beakBottom,
+                leftEye, rightEye, leftPupil, rightPupil, leftBrow, rightBrow
+        );
     }
 
     public void update() {
         velocityY += GamePane.GRAVITY;
-        body.setLayoutY(body.getLayoutY() + velocityY);
-
-        // Smooth cartoon tilt while flying.
-        body.setRotate(Math.max(-22, Math.min(38, velocityY * 3.2)));
+        root.setLayoutY(root.getLayoutY() + velocityY);
+        root.setRotate(Math.max(-20, Math.min(38, velocityY * 3.1)));
     }
 
     public void jump() {
@@ -130,20 +153,25 @@ public class Bird {
 
     public void reset(double x, double y) {
         velocityY = 0;
-        body.setRotate(0);
+        root.setRotate(0);
         setPosition(x, y);
     }
 
     private void setPosition(double x, double y) {
-        body.setLayoutX(x);
-        body.setLayoutY(y);
+        root.setLayoutX(x);
+        root.setLayoutY(y);
     }
 
     public Group getView() {
-        return body;
+        return root;
     }
 
     public Bounds getBounds() {
-        return body.getBoundsInParent();
+        return new BoundingBox(
+                root.getLayoutX() - HITBOX_WIDTH / 2.0,
+                root.getLayoutY() - HITBOX_HEIGHT / 2.0,
+                HITBOX_WIDTH,
+                HITBOX_HEIGHT
+        );
     }
 }
