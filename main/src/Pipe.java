@@ -35,6 +35,8 @@ public class Pipe {
 
         Rectangle topHighlight = createHighlight(x + 15, 8, Math.max(0, gapY - 18));
         Rectangle bottomHighlight = createHighlight(x + 15, bottomPipeY + 8, Math.max(0, bottomPipeHeight - 18));
+        Rectangle topShadowBand = createShadowBand(x + 78, 0, Math.max(0, gapY));
+        Rectangle bottomShadowBand = createShadowBand(x + 78, bottomPipeY, Math.max(0, bottomPipeHeight));
 
         DropShadow shadow = new DropShadow();
         shadow.setRadius(8);
@@ -43,7 +45,7 @@ public class Pipe {
         shadow.setColor(Color.rgb(0, 70, 20, 0.32));
         view.setEffect(shadow);
 
-        view.getChildren().addAll(topBody, topHighlight, topCap, bottomBody, bottomHighlight, bottomCap);
+        view.getChildren().addAll(topBody, topShadowBand, topHighlight, topCap, bottomBody, bottomShadowBand, bottomHighlight, bottomCap);
     }
 
     private Rectangle createPipeBody(double x, double y, double width, double height) {
@@ -81,6 +83,14 @@ public class Pipe {
     private Rectangle createHighlight(double x, double y, double height) {
         Rectangle rectangle = new Rectangle(x, y, 18, height);
         rectangle.setFill(Color.rgb(210, 255, 237, 0.48));
+        rectangle.setArcWidth(10);
+        rectangle.setArcHeight(10);
+        return rectangle;
+    }
+
+    private Rectangle createShadowBand(double x, double y, double height) {
+        Rectangle rectangle = new Rectangle(x, y, 14, height);
+        rectangle.setFill(Color.rgb(0, 84, 66, 0.18));
         rectangle.setArcWidth(10);
         rectangle.setArcHeight(10);
         return rectangle;

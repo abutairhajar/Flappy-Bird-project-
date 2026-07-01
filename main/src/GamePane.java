@@ -107,58 +107,58 @@ public class GamePane extends Pane {
         bird.getView().setVisible(false);
         getChildren().add(bird.getView());
 
-        hudPanel = new Rectangle(18, 18, 252, 84);
-        hudPanel.setArcWidth(20);
-        hudPanel.setArcHeight(20);
-        hudPanel.setFill(Color.rgb(255, 255, 255, 0.2));
-        hudPanel.setStroke(Color.rgb(255, 255, 255, 0.38));
-        hudPanel.setStrokeWidth(1.4);
+        hudPanel = new Rectangle(18, 18, 232, 88);
+        hudPanel.setArcWidth(26);
+        hudPanel.setArcHeight(26);
+        hudPanel.setFill(Color.rgb(13, 42, 79, 0.58));
+        hudPanel.setStroke(Color.rgb(153, 240, 255, 0.62));
+        hudPanel.setStrokeWidth(1.6);
 
-        gameOverPanel = new Rectangle(248, 252, 504, 238);
-        gameOverPanel.setArcWidth(28);
-        gameOverPanel.setArcHeight(28);
-        gameOverPanel.setFill(Color.rgb(255, 248, 234, 0.92));
-        gameOverPanel.setStroke(Color.rgb(177, 84, 22, 0.95));
-        gameOverPanel.setStrokeWidth(3);
+        gameOverPanel = new Rectangle(272, 222, 456, 290);
+        gameOverPanel.setArcWidth(32);
+        gameOverPanel.setArcHeight(32);
+        gameOverPanel.setFill(Color.rgb(255, 244, 220, 0.96));
+        gameOverPanel.setStroke(Color.rgb(232, 164, 66, 0.98));
+        gameOverPanel.setStrokeWidth(3.6);
 
-        scoreText = createText("Score 0", 22, Color.rgb(244, 250, 255));
+        scoreText = createText("SCORE\n0", 20, Color.rgb(255, 244, 164));
         scoreText.setLayoutX(38);
-        scoreText.setLayoutY(50);
+        scoreText.setLayoutY(48);
 
-        playerText = createText("Player none", 14, Color.rgb(221, 245, 255));
+        playerText = createText("PLAYER\nNONE", 14, Color.rgb(226, 247, 255));
         playerText.setLayoutX(38);
-        playerText.setLayoutY(82);
+        playerText.setLayoutY(96);
 
-        messageText = createText("", 36, Color.rgb(255, 248, 210));
-        messageText.setLayoutX(280);
+        messageText = createText("", 38, Color.rgb(255, 248, 210));
+        messageText.setLayoutX(288);
         messageText.setLayoutY(150);
 
         subMessageText = createText("", 18, Color.rgb(228, 246, 255));
         subMessageText.setLayoutX(250);
         subMessageText.setLayoutY(186);
 
-        gameOverScoreText = createText("Score 0", 21, Color.rgb(70, 48, 23));
-        gameOverScoreText.setLayoutX(325);
-        gameOverScoreText.setLayoutY(378);
+        gameOverScoreText = createText("SCORE\n0", 20, Color.rgb(93, 49, 17));
+        gameOverScoreText.setLayoutX(444);
+        gameOverScoreText.setLayoutY(346);
 
-        highScoreText = createText("Best 0", 21, Color.rgb(70, 48, 23));
-        highScoreText.setLayoutX(325);
-        highScoreText.setLayoutY(414);
+        highScoreText = createText("BEST SCORE\n0", 20, Color.rgb(93, 49, 17));
+        highScoreText.setLayoutX(392);
+        highScoreText.setLayoutY(430);
 
-        restartText = createText("Press R to restart", 17, Color.rgb(103, 63, 31));
-        restartText.setLayoutX(325);
-        restartText.setLayoutY(458);
+        restartText = createText("Press R to restart", 16, Color.rgb(112, 72, 35));
+        restartText.setLayoutX(400);
+        restartText.setLayoutY(490);
 
-        menuText = createText("Press M for main menu", 17, Color.rgb(103, 63, 31));
-        menuText.setLayoutX(325);
-        menuText.setLayoutY(486);
+        menuText = createText("Press M for main menu", 16, Color.rgb(112, 72, 35));
+        menuText.setLayoutX(388);
+        menuText.setLayoutY(518);
 
         getChildren().addAll(hudPanel, gameOverPanel, scoreText, playerText, messageText, subMessageText,
                 gameOverScoreText, highScoreText, restartText, menuText);
 
-        mainMenuPane.setLayoutX((width - 320) / 2.0);
+        mainMenuPane.setLayoutX((width - 360) / 2.0);
         mainMenuPane.setLayoutY(155);
-        leaderboardPane.setLayoutX((width - 520) / 2.0);
+        leaderboardPane.setLayoutX((width - 552) / 2.0);
         leaderboardPane.setLayoutY(112);
         getChildren().addAll(mainMenuPane, leaderboardPane);
 
@@ -272,8 +272,8 @@ public class GamePane extends Pane {
         restartText.setVisible(false);
         menuText.setVisible(false);
 
-        messageText.setText("Ready to Fly?");
-        messageText.setLayoutX(330);
+        messageText.setText("Ready To Fly?");
+        messageText.setLayoutX(314);
         messageText.setLayoutY(130);
         messageText.setVisible(true);
 
@@ -289,10 +289,10 @@ public class GamePane extends Pane {
 
         if (currentPlayer == null) {
             mainMenuPane.showLoggedOutState();
-            playerText.setText("Player: none");
+            playerText.setText("PLAYER\nNONE");
         } else {
             mainMenuPane.showLoggedInState(currentPlayer);
-            playerText.setText("Player: " + currentPlayer.getName() + "   ID: " + currentPlayer.getIdNumber());
+            playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
         }
 
         requestFocus();
@@ -347,10 +347,10 @@ public class GamePane extends Pane {
         messageText.setVisible(false);
         subMessageText.setVisible(false);
 
-        scoreText.setText("Score 0");
+        scoreText.setText("SCORE\n0");
         scoreText.setVisible(true);
         hudPanel.setVisible(true);
-        playerText.setText("Player " + currentPlayer.getName() + "   ID " + currentPlayer.getIdNumber());
+        playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
         playerText.setVisible(true);
         gameOverPanel.setVisible(false);
         gameOverScoreText.setVisible(false);
@@ -374,18 +374,18 @@ public class GamePane extends Pane {
             gameResultRecorded = true;
         }
 
-        messageText.setText("Game Over");
-        messageText.setLayoutX(364);
-        messageText.setLayoutY(318);
+        messageText.setText("GAME OVER");
+        messageText.setLayoutX(332);
+        messageText.setLayoutY(186);
         messageText.setVisible(true);
-        subMessageText.setText("Stay centered and pass through the next gap.");
-        subMessageText.setLayoutX(286);
-        subMessageText.setLayoutY(346);
+        subMessageText.setText("Thread the next gap and keep the rhythm.");
+        subMessageText.setLayoutX(278);
+        subMessageText.setLayoutY(214);
         subMessageText.setVisible(true);
 
         gameOverPanel.setVisible(true);
-        gameOverScoreText.setText("Score  " + score);
-        highScoreText.setText("Best  " + (currentPlayer == null ? 0 : currentPlayer.getHighestScore()));
+        gameOverScoreText.setText("SCORE\n" + score);
+        highScoreText.setText("BEST SCORE\n" + (currentPlayer == null ? 0 : currentPlayer.getHighestScore()));
         gameOverScoreText.setVisible(true);
         highScoreText.setVisible(true);
         restartText.setVisible(true);
@@ -523,7 +523,7 @@ public class GamePane extends Pane {
             if (pipe.isPassedBy(bird.getView().getLayoutX())) {
                 score++;
                 pipe.markScored();
-                scoreText.setText("Score " + score);
+                scoreText.setText("SCORE\n" + score);
             }
         }
     }
@@ -557,6 +557,7 @@ public class GamePane extends Pane {
         drawSky();
         drawFarLight();
         drawClouds();
+        drawCitySilhouette();
         drawFloatingIslands();
         drawFarMountains();
         drawNearMountains();
@@ -632,6 +633,17 @@ public class GamePane extends Pane {
         graphics.setFill(Color.rgb(215, 240, 255, 0.33));
         graphics.fillOval(x + 20 * scale, y + 24 * scale, 120 * scale, 12 * scale);
         graphics.setFill(Color.rgb(255, 255, 255, 0.95));
+    }
+
+    private void drawCitySilhouette() {
+        double baseY = height - GROUND_HEIGHT - 42;
+        graphics.setFill(Color.rgb(83, 171, 214, 0.18));
+        for (int i = 0; i < 8; i++) {
+            double x = 40 + i * 118;
+            double buildingHeight = 50 + (i % 4) * 24;
+            graphics.fillRoundRect(x, baseY - buildingHeight, 52, buildingHeight, 8, 8);
+            graphics.fillRoundRect(x + 18, baseY - buildingHeight - 18, 18, 18, 6, 6);
+        }
     }
 
     private void drawFarMountains() {
@@ -712,6 +724,16 @@ public class GamePane extends Pane {
         for (double x = -groundScroll; x < width + 60; x += 46) {
             graphics.fillRoundRect(x, groundTop + 56, 24, 6, 6, 6);
             graphics.fillOval(x + 30, groundTop + 76, 8, 4);
+        }
+
+        for (int i = 0; i < 14; i++) {
+            double flowerX = (i * 78 + groundScroll * 0.6) % (width + 40) - 20;
+            double flowerY = groundTop - 2 - (i % 3) * 2;
+            graphics.setFill(i % 3 == 0 ? Color.rgb(255, 132, 198) : i % 3 == 1 ? Color.rgb(255, 219, 84) : Color.rgb(169, 146, 255));
+            graphics.fillOval(flowerX, flowerY, 6, 6);
+            graphics.fillOval(flowerX + 6, flowerY + 1, 5, 5);
+            graphics.setFill(Color.rgb(72, 150, 63));
+            graphics.fillRect(flowerX + 4, flowerY + 5, 1.5, 7);
         }
     }
 
