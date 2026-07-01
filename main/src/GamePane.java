@@ -1,5 +1,6 @@
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -12,19 +13,15 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
-import javafx.scene.media.AudioClip;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
-import java.io.File;
-import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,15 +33,21 @@ public class GamePane extends Pane {
     public static final double GRAVITY = 0.45;
     public static final double JUMP_STRENGTH = -9.5;
 
+    private static final boolean AUDIO_ENABLED = false;
     private static final double GROUND_HEIGHT = 95;
     private static final double START_PIPE_SPEED = 2.6;
-    private static final double MAX_PIPE_SPEED = 3.5;
-    private static final double MIN_PIPE_GAP = 255;
-    private static final double MAX_PIPE_GAP = 300;
-    private static final double MIN_PIPE_DISTANCE = 400;
-    private static final double MAX_PIPE_DISTANCE = 500;
+    private static final double MAX_PIPE_SPEED = 5.6;
+    private static final double START_GRAVITY = 0.45;
+    private static final double MAX_GRAVITY = 0.7;
+    private static final double START_JUMP = -9.5;
+    private static final double END_JUMP = -10.15;
+    private static final double MIN_PIPE_GAP = 214;
+    private static final double MAX_PIPE_GAP = 302;
+    private static final double MIN_PIPE_DISTANCE = 360;
+    private static final double MAX_PIPE_DISTANCE = 505;
     private static final double FIRST_PIPE_X = 1340;
     private static final double NORMAL_PIPE_X = 1040;
+    private static final double DIFFICULTY_RAMP_SECONDS = 80;
     private static final Path PLAYERS_FILE = Path.of("players.txt");
 
     private enum Screen {
@@ -72,6 +75,9 @@ public class GamePane extends Pane {
     private double nextPipeDistance;
     private double groundScroll;
     private double animationTime;
+    private double playTimeSeconds;
+    private double lastGapCenter = Double.NaN;
+    private double lastGapHeight = Double.NaN;
     private boolean gameResultRecorded;
 
     private final Text scoreText;
@@ -82,10 +88,6 @@ public class GamePane extends Pane {
     private final Text highScoreText;
     private final Text restartText;
     private final Text menuText;
-
-    private MediaPlayer backgroundMusic;
-    private AudioClip jumpSound;
-    private AudioClip deathSound;
 
     public GamePane(int width, int height) {
         this.width = width;
@@ -138,13 +140,12 @@ public class GamePane extends Pane {
                 gameOverScoreText, highScoreText, restartText, menuText);
 
         mainMenuPane.setLayoutX((width - 320) / 2.0);
-        mainMenuPane.setLayoutY(165);
+        mainMenuPane.setLayoutY(155);
         leaderboardPane.setLayoutX((width - 520) / 2.0);
-        leaderboardPane.setLayoutY(120);
+        leaderboardPane.setLayoutY(112);
         getChildren().addAll(mainMenuPane, leaderboardPane);
 
         wireMenuActions();
-        loadSounds();
         playerManager.loadPlayers();
         setupKeyboard();
         showMainMenu();
@@ -194,8 +195,7 @@ public class GamePane extends Pane {
                         showMessage("Login or create an account first.");
                     }
                 } else if (currentScreen == Screen.PLAYING) {
-                    bird.jump();
-                    playSound(jumpSound);
+                    bird.jump(getCurrentJumpStrength());
                 }
             }
 
@@ -232,7 +232,8 @@ public class GamePane extends Pane {
             return;
         }
 
-        bird.update();
+        playTimeSeconds += 0.016;
+        bird.update(getCurrentGravity(), 0.016);
         movePipes();
         addPipeIfNeeded();
         checkScore();
@@ -313,6 +314,9 @@ public class GamePane extends Pane {
         score = 0;
         pipePairsCreated = 0;
         nextPipeDistance = MAX_PIPE_DISTANCE;
+        playTimeSeconds = 0;
+        lastGapCenter = Double.NaN;
+        lastGapHeight = Double.NaN;
 
         bird.reset(240, height / 2.0);
         bird.getView().setVisible(true);
@@ -332,7 +336,6 @@ public class GamePane extends Pane {
         restartText.setVisible(false);
         menuText.setVisible(false);
 
-        playBackgroundMusic();
         requestFocus();
     }
 
@@ -342,8 +345,6 @@ public class GamePane extends Pane {
         }
 
         currentScreen = Screen.GAME_OVER;
-        stopBackgroundMusic();
-        playSound(deathSound);
 
         if (!gameResultRecorded && currentPlayer != null) {
             currentPlayer.recordGame(score, score > 0);
@@ -352,12 +353,12 @@ public class GamePane extends Pane {
         }
 
         messageText.setText("GAME OVER");
-        messageText.setLayoutX(340);
-        messageText.setLayoutY(310);
+        messageText.setLayoutX(322);
+        messageText.setLayoutY(304);
         messageText.setVisible(true);
-        subMessageText.setText("The pipes won this round.");
-        subMessageText.setLayoutX(340);
-        subMessageText.setLayoutY(345);
+        subMessageText.setText("The bird clipped an obstacle.");
+        subMessageText.setLayoutX(302);
+        subMessageText.setLayoutY(344);
         subMessageText.setVisible(true);
 
         gameOverScoreText.setText("Score: " + score);
@@ -405,35 +406,82 @@ public class GamePane extends Pane {
     }
 
     private double chooseGapHeight() {
-        if (pipePairsCreated < 2) {
-            return MAX_PIPE_GAP;
+        if (pipePairsCreated == 0) {
+            lastGapHeight = 286;
+            return lastGapHeight;
         }
-        return MIN_PIPE_GAP + random.nextDouble() * (MAX_PIPE_GAP - MIN_PIPE_GAP);
+
+        double nextGapHeight = MIN_PIPE_GAP + random.nextDouble() * (MAX_PIPE_GAP - MIN_PIPE_GAP);
+        if (!Double.isNaN(lastGapHeight) && Math.abs(nextGapHeight - lastGapHeight) < 18) {
+            nextGapHeight += nextGapHeight > lastGapHeight ? 20 : -20;
+        }
+
+        nextGapHeight = Math.max(MIN_PIPE_GAP, Math.min(MAX_PIPE_GAP, nextGapHeight));
+        lastGapHeight = nextGapHeight;
+        return nextGapHeight;
     }
 
     private double chooseGapCenter(double gapHeight) {
         if (pipePairsCreated == 0) {
-            return 350;
-        }
-        if (pipePairsCreated == 1) {
-            return 390;
+            lastGapCenter = 332;
+            return lastGapCenter;
         }
 
         double groundTop = height - GROUND_HEIGHT;
-        double minCenter = Math.max(220, gapHeight / 2 + 80);
-        double maxCenter = Math.min(500, groundTop - gapHeight / 2 - 80);
-        return minCenter + random.nextDouble() * (maxCenter - minCenter);
+        double minCenter = Math.max(170, gapHeight / 2 + 44);
+        double maxCenter = Math.min(540, groundTop - gapHeight / 2 - 42);
+
+        if (pipePairsCreated == 1) {
+            lastGapCenter = 448;
+            return Math.max(minCenter, Math.min(maxCenter, lastGapCenter));
+        }
+
+        double minStep = 72;
+        double maxStep = 175;
+        double step = minStep + random.nextDouble() * (maxStep - minStep);
+        double direction = random.nextBoolean() ? 1 : -1;
+        double nextCenter = lastGapCenter + direction * step;
+
+        if (nextCenter < minCenter || nextCenter > maxCenter) {
+            nextCenter = lastGapCenter - direction * step;
+        }
+
+        nextCenter = Math.max(minCenter, Math.min(maxCenter, nextCenter));
+
+        if (Math.abs(nextCenter - lastGapCenter) < minStep) {
+            nextCenter = nextCenter > lastGapCenter
+                    ? Math.min(maxCenter, lastGapCenter + minStep)
+                    : Math.max(minCenter, lastGapCenter - minStep);
+        }
+
+        lastGapCenter = nextCenter;
+        return nextCenter;
     }
 
     private double choosePipeDistance() {
-        if (pipePairsCreated <= 2) {
+        if (pipePairsCreated <= 1) {
             return MAX_PIPE_DISTANCE;
         }
-        return MIN_PIPE_DISTANCE + random.nextDouble() * (MAX_PIPE_DISTANCE - MIN_PIPE_DISTANCE);
+
+        double difficulty = getDifficultyProgress();
+        double maxDistanceNow = MAX_PIPE_DISTANCE - difficulty * 60;
+        return MIN_PIPE_DISTANCE + random.nextDouble() * (maxDistanceNow - MIN_PIPE_DISTANCE);
     }
 
     private double getPipeSpeed() {
-        return Math.min(MAX_PIPE_SPEED, START_PIPE_SPEED + score * 0.04);
+        return START_PIPE_SPEED + (MAX_PIPE_SPEED - START_PIPE_SPEED) * getDifficultyProgress();
+    }
+
+    private double getCurrentGravity() {
+        return START_GRAVITY + (MAX_GRAVITY - START_GRAVITY) * getDifficultyProgress();
+    }
+
+    private double getCurrentJumpStrength() {
+        return START_JUMP + (END_JUMP - START_JUMP) * getDifficultyProgress();
+    }
+
+    private double getDifficultyProgress() {
+        return Math.min(1.0, playTimeSeconds / DIFFICULTY_RAMP_SECONDS);
     }
 
     private void checkScore() {
@@ -455,8 +503,9 @@ public class GamePane extends Pane {
             return;
         }
 
+        Bounds birdBounds = bird.getBounds();
         for (Pipe pipe : pipes) {
-            if (bird.getBounds().intersects(pipe.getTopBounds()) || bird.getBounds().intersects(pipe.getBottomBounds())) {
+            if (pipe.collides(birdBounds)) {
                 endGame();
                 return;
             }
@@ -480,18 +529,30 @@ public class GamePane extends Pane {
     private void drawSky() {
         graphics.setFill(new LinearGradient(
                 0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(72, 180, 255)),
-                new Stop(0.6, Color.rgb(150, 225, 255)),
-                new Stop(1, Color.rgb(224, 247, 255))
+                new Stop(0, Color.rgb(74, 194, 255)),
+                new Stop(0.45, Color.rgb(135, 225, 255)),
+                new Stop(1, Color.rgb(248, 250, 255))
         ));
         graphics.fillRect(0, 0, width, height);
+
+        graphics.setFill(new RadialGradient(
+                0, 0,
+                0.8, 0.15,
+                0.25,
+                true,
+                CycleMethod.NO_CYCLE,
+                new Stop(0, Color.rgb(255, 249, 183, 0.95)),
+                new Stop(1, Color.rgb(255, 249, 183, 0))
+        ));
+        graphics.fillOval(720, 28, 180, 180);
     }
 
     private void drawClouds() {
         graphics.setFill(Color.rgb(255, 255, 255, 0.95));
-        drawCloud(90 + Math.sin(animationTime * 0.28) * 18, 95, 1.0);
-        drawCloud(355 + Math.sin(animationTime * 0.24) * 14, 155, 0.9);
-        drawCloud(680 + Math.sin(animationTime * 0.18) * 22, 80, 1.1);
+        drawCloud(70 + Math.sin(animationTime * 0.24) * 20, 92, 1.06);
+        drawCloud(320 + Math.sin(animationTime * 0.21) * 16, 150, 0.94);
+        drawCloud(640 + Math.sin(animationTime * 0.17) * 24, 76, 1.18);
+        drawCloud(845 + Math.sin(animationTime * 0.19) * 18, 132, 0.78);
     }
 
     private void drawCloud(double x, double y, double scale) {
@@ -503,40 +564,47 @@ public class GamePane extends Pane {
     private void drawHillsAndTrees() {
         double groundTop = height - GROUND_HEIGHT;
 
-        graphics.setFill(Color.rgb(94, 201, 88));
-        graphics.fillOval(-120, groundTop - 140, 440, 230);
-        graphics.setFill(Color.rgb(73, 184, 87));
-        graphics.fillOval(180, groundTop - 180, 520, 290);
-        graphics.setFill(Color.rgb(105, 214, 95));
-        graphics.fillOval(620, groundTop - 135, 430, 220);
+        graphics.setFill(Color.rgb(116, 224, 102));
+        graphics.fillOval(-140, groundTop - 136, 420, 218);
+        graphics.setFill(Color.rgb(73, 192, 92));
+        graphics.fillOval(145, groundTop - 178, 540, 286);
+        graphics.setFill(Color.rgb(129, 230, 114));
+        graphics.fillOval(610, groundTop - 126, 432, 212);
 
         for (int i = 0; i < 9; i++) {
             double treeX = 55 + i * 105;
-            graphics.setFill(Color.rgb(101, 72, 38));
-            graphics.fillRoundRect(treeX, groundTop - 65, 16, 65, 8, 8);
-            graphics.setFill(Color.rgb(39, 142, 62));
-            graphics.fillOval(treeX - 22, groundTop - 118, 62, 54);
-            graphics.fillOval(treeX - 6, groundTop - 132, 54, 50);
+            graphics.setFill(Color.rgb(109, 77, 42));
+            graphics.fillRoundRect(treeX, groundTop - 68, 16, 68, 8, 8);
+            graphics.setFill(Color.rgb(44, 156, 72));
+            graphics.fillOval(treeX - 24, groundTop - 120, 66, 58);
+            graphics.setFill(Color.rgb(79, 188, 88));
+            graphics.fillOval(treeX - 8, groundTop - 135, 56, 54);
         }
     }
 
     private void drawGround() {
         double groundTop = height - GROUND_HEIGHT;
 
-        graphics.setFill(Color.rgb(53, 174, 57));
+        graphics.setFill(Color.rgb(58, 182, 64));
         graphics.fillRect(0, groundTop, width, 28);
 
-        graphics.setFill(Color.rgb(128, 218, 77));
+        graphics.setFill(Color.rgb(151, 236, 87));
         for (double x = -groundScroll; x < width; x += 30) {
             graphics.fillOval(x, groundTop + 4, 30, 14);
         }
 
         graphics.setFill(new LinearGradient(
                 0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(227, 202, 119)),
-                new Stop(1, Color.rgb(188, 146, 70))
+                new Stop(0, Color.rgb(234, 206, 123)),
+                new Stop(1, Color.rgb(183, 143, 71))
         ));
         graphics.fillRect(0, groundTop + 28, width, GROUND_HEIGHT - 28);
+
+        graphics.setFill(Color.rgb(161, 118, 55, 0.75));
+        for (double x = -groundScroll; x < width + 60; x += 46) {
+            graphics.fillRoundRect(x, groundTop + 56, 24, 6, 6, 6);
+            graphics.fillOval(x + 30, groundTop + 76, 8, 4);
+        }
     }
 
     private void createAccount() {
@@ -661,83 +729,24 @@ public class GamePane extends Pane {
     }
 
     private void loadSounds() {
-        backgroundMusic = loadMusic("background.mp3");
-        jumpSound = loadAudioClip("jump.wav");
-        deathSound = loadAudioClip("death.wav");
-    }
-
-    private MediaPlayer loadMusic(String fileName) {
-        String source = findSoundSource(fileName);
-        if (source == null) {
-            return null;
-        }
-
-        try {
-            MediaPlayer player = new MediaPlayer(new Media(source));
-            player.setVolume(0.22);
-            player.setCycleCount(MediaPlayer.INDEFINITE);
-            return player;
-        } catch (Exception exception) {
-            System.out.println("Could not load music: " + fileName);
-            return null;
-        }
-    }
-
-    private AudioClip loadAudioClip(String fileName) {
-        String source = findSoundSource(fileName);
-        if (source == null) {
-            return null;
-        }
-
-        try {
-            AudioClip clip = new AudioClip(source);
-            clip.setVolume(0.78);
-            return clip;
-        } catch (Exception exception) {
-            System.out.println("Could not load sound: " + fileName);
-            return null;
-        }
-    }
-
-    private String findSoundSource(String fileName) {
-        URL resource = getClass().getResource("/sounds/" + fileName);
-        if (resource != null) {
-            return resource.toExternalForm();
-        }
-
-        String[] possiblePaths = {
-                "src/main/resources/sounds/" + fileName,
-                "main/src/main/resources/sounds/" + fileName,
-                "main/src/sounds/" + fileName
-        };
-
-        for (String path : possiblePaths) {
-            File file = new File(path);
-            if (file.exists()) {
-                return file.toURI().toString();
-            }
-        }
-
-        System.out.println("Missing sound file, game continues without it: " + fileName);
-        return null;
+        // Audio is intentionally disabled for this iteration.
     }
 
     private void playBackgroundMusic() {
-        if (backgroundMusic != null) {
-            backgroundMusic.stop();
-            backgroundMusic.play();
+        if (!AUDIO_ENABLED) {
+            return;
         }
     }
 
     private void stopBackgroundMusic() {
-        if (backgroundMusic != null) {
-            backgroundMusic.stop();
+        if (!AUDIO_ENABLED) {
+            return;
         }
     }
 
-    private void playSound(AudioClip clip) {
-        if (clip != null) {
-            clip.play();
+    private void playSound(Object ignoredClip) {
+        if (!AUDIO_ENABLED) {
+            return;
         }
     }
 

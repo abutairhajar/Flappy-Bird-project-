@@ -18,24 +18,24 @@ public class MainMenuPane extends VBox {
     private final Button exitButton = new Button("Exit");
 
     public MainMenuPane() {
-        setSpacing(14);
-        setPadding(new Insets(32));
+        setSpacing(16);
+        setPadding(new Insets(34));
         setAlignment(Pos.CENTER);
-        setPrefWidth(320);
-        setStyle("-fx-background-color: rgba(255,248,221,0.92);"
-                + "-fx-background-radius: 20;"
-                + "-fx-border-color: #8a4a00;"
+        setPrefWidth(340);
+        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.95), rgba(255,243,213,0.94));"
+                + "-fx-background-radius: 24;"
+                + "-fx-border-color: rgba(177,82,16,0.95);"
                 + "-fx-border-width: 3;"
-                + "-fx-border-radius: 20;");
+                + "-fx-border-radius: 24;");
 
-        titleText.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, 26));
-        titleText.setFill(Color.rgb(174, 32, 35));
-        titleText.setStroke(Color.rgb(60, 25, 5));
-        titleText.setStrokeWidth(1.4);
+        titleText.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, 28));
+        titleText.setFill(Color.rgb(217, 56, 42));
+        titleText.setStroke(Color.rgb(78, 28, 8));
+        titleText.setStrokeWidth(1.6);
 
         statusText.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
-        statusText.setFill(Color.rgb(70, 45, 15));
-        statusText.setWrappingWidth(250);
+        statusText.setFill(Color.rgb(79, 54, 21));
+        statusText.setWrappingWidth(270);
 
         styleButton(createAccountButton);
         styleButton(loginButton);
@@ -56,15 +56,15 @@ public class MainMenuPane extends VBox {
     }
 
     private void styleButton(Button button) {
-        button.setPrefWidth(220);
-        button.setPrefHeight(42);
+        button.setPrefWidth(234);
+        button.setPrefHeight(44);
         button.setFont(Font.font("Verdana", FontWeight.BOLD, 16));
-        button.setStyle("-fx-background-color: linear-gradient(#ffe58a, #ffab2e);"
-                + "-fx-background-radius: 14;"
-                + "-fx-border-color: #7a3d00;"
-                + "-fx-border-width: 2.5;"
-                + "-fx-border-radius: 14;"
-                + "-fx-text-fill: #331a00;");
+        button.setStyle("-fx-background-color: linear-gradient(#fff1a0, #ffba35);"
+                + "-fx-background-radius: 16;"
+                + "-fx-border-color: #844100;"
+                + "-fx-border-width: 2.4;"
+                + "-fx-border-radius: 16;"
+                + "-fx-text-fill: #3a1f00;");
     }
 
     public Button getCreateAccountButton() {

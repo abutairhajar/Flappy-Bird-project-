@@ -16,29 +16,29 @@ public class LeaderboardPane extends VBox {
     private final Button backButton = new Button("Back to Menu");
 
     public LeaderboardPane() {
-        setSpacing(16);
-        setPadding(new Insets(26));
+        setSpacing(18);
+        setPadding(new Insets(28));
         setAlignment(Pos.TOP_CENTER);
         setPrefWidth(520);
-        setStyle("-fx-background-color: rgba(248,252,255,0.95);"
-                + "-fx-background-radius: 20;"
-                + "-fx-border-color: #2d5a80;"
+        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.97), rgba(222,243,255,0.95));"
+                + "-fx-background-radius: 22;"
+                + "-fx-border-color: #2d6f9e;"
                 + "-fx-border-width: 3;"
-                + "-fx-border-radius: 20;");
+                + "-fx-border-radius: 22;");
 
-        titleText.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, 26));
-        titleText.setFill(Color.rgb(35, 75, 120));
+        titleText.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, 28));
+        titleText.setFill(Color.rgb(28, 103, 159));
 
         leaderboardText.setFont(Font.font("Consolas", FontWeight.BOLD, 16));
-        leaderboardText.setFill(Color.rgb(20, 40, 65));
+        leaderboardText.setFill(Color.rgb(20, 58, 88));
 
         backButton.setPrefWidth(220);
         backButton.setFont(Font.font("Verdana", FontWeight.BOLD, 15));
-        backButton.setStyle("-fx-background-color: linear-gradient(#d8efff, #7dc7ff);"
-                + "-fx-background-radius: 14;"
-                + "-fx-border-color: #295d8b;"
+        backButton.setStyle("-fx-background-color: linear-gradient(#e7f6ff, #8dd4ff);"
+                + "-fx-background-radius: 16;"
+                + "-fx-border-color: #296897;"
                 + "-fx-border-width: 2;"
-                + "-fx-border-radius: 14;");
+                + "-fx-border-radius: 16;");
 
         getChildren().addAll(titleText, leaderboardText, backButton);
     }

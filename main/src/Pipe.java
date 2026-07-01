@@ -1,3 +1,4 @@
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Group;
 import javafx.scene.effect.DropShadow;
@@ -9,12 +10,15 @@ import javafx.scene.shape.Rectangle;
 
 public class Pipe {
 
-    private static final double PIPE_WIDTH = 105;
-    private static final double CAP_HEIGHT = 34;
+    private static final double PIPE_WIDTH = 112;
+    private static final double CAP_HEIGHT = 36;
+    private static final double CAP_OVERHANG = 14;
 
     private final Group view;
-    private final Group topGroup;
-    private final Group bottomGroup;
+    private final Rectangle topBody;
+    private final Rectangle topCap;
+    private final Rectangle bottomBody;
+    private final Rectangle bottomCap;
     private boolean scored;
 
     public Pipe(double x, double gapY, double gapHeight, double windowHeight, double groundHeight) {
@@ -23,48 +27,38 @@ public class Pipe {
         double bottomPipeY = gapY + gapHeight;
         double bottomPipeHeight = windowHeight - groundHeight - bottomPipeY;
 
-        topGroup = createPipe(x, 0, gapY, true);
-        bottomGroup = createPipe(x, bottomPipeY, bottomPipeHeight, false);
+        topBody = createPipeBody(x, 0, PIPE_WIDTH, gapY);
+        topCap = createPipeCap(x - CAP_OVERHANG, gapY - CAP_HEIGHT, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
 
-        view.getChildren().addAll(topGroup, bottomGroup);
-    }
+        bottomBody = createPipeBody(x, bottomPipeY, PIPE_WIDTH, bottomPipeHeight);
+        bottomCap = createPipeCap(x - CAP_OVERHANG, bottomPipeY, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
 
-    private Group createPipe(double x, double y, double height, boolean isTopPipe) {
-        Group pipeGroup = new Group();
-
-        Rectangle body = createPipeBody(x, y, PIPE_WIDTH, height);
-        double capY = isTopPipe ? y + height - CAP_HEIGHT : y;
-        Rectangle cap = createPipeCap(x - 10, capY, PIPE_WIDTH + 20, CAP_HEIGHT);
-
-        Rectangle shine = new Rectangle(x + 14, y + 8, 16, Math.max(0, height - 16));
-        shine.setFill(Color.rgb(170, 255, 150, 0.55));
-        shine.setArcWidth(10);
-        shine.setArcHeight(10);
+        Rectangle topHighlight = createHighlight(x + 15, 8, Math.max(0, gapY - 18));
+        Rectangle bottomHighlight = createHighlight(x + 15, bottomPipeY + 8, Math.max(0, bottomPipeHeight - 18));
 
         DropShadow shadow = new DropShadow();
-        shadow.setRadius(6);
+        shadow.setRadius(8);
         shadow.setOffsetX(3);
-        shadow.setOffsetY(3);
-        shadow.setColor(Color.rgb(0, 70, 20, 0.35));
-        pipeGroup.setEffect(shadow);
+        shadow.setOffsetY(4);
+        shadow.setColor(Color.rgb(0, 70, 20, 0.32));
+        view.setEffect(shadow);
 
-        pipeGroup.getChildren().addAll(body, shine, cap);
-        return pipeGroup;
+        view.getChildren().addAll(topBody, topHighlight, topCap, bottomBody, bottomHighlight, bottomCap);
     }
 
     private Rectangle createPipeBody(double x, double y, double width, double height) {
         Rectangle rectangle = new Rectangle(x, y, width, height);
         rectangle.setFill(new LinearGradient(
                 0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(16, 138, 45)),
-                new Stop(0.22, Color.rgb(75, 230, 80)),
-                new Stop(0.72, Color.rgb(35, 185, 60)),
-                new Stop(1, Color.rgb(0, 105, 35))
+                new Stop(0, Color.rgb(12, 135, 52)),
+                new Stop(0.2, Color.rgb(66, 236, 102)),
+                new Stop(0.65, Color.rgb(24, 174, 70)),
+                new Stop(1, Color.rgb(0, 92, 34))
         ));
-        rectangle.setStroke(Color.rgb(0, 95, 30));
+        rectangle.setStroke(Color.rgb(0, 76, 26));
         rectangle.setStrokeWidth(4);
-        rectangle.setArcWidth(14);
-        rectangle.setArcHeight(14);
+        rectangle.setArcWidth(18);
+        rectangle.setArcHeight(18);
         return rectangle;
     }
 
@@ -72,15 +66,23 @@ public class Pipe {
         Rectangle rectangle = new Rectangle(x, y, width, height);
         rectangle.setFill(new LinearGradient(
                 0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(14, 125, 42)),
-                new Stop(0.25, Color.rgb(95, 245, 95)),
-                new Stop(0.75, Color.rgb(45, 195, 60)),
-                new Stop(1, Color.rgb(0, 105, 35))
+                new Stop(0, Color.rgb(10, 116, 45)),
+                new Stop(0.23, Color.rgb(110, 255, 118)),
+                new Stop(0.75, Color.rgb(48, 202, 68)),
+                new Stop(1, Color.rgb(0, 100, 35))
         ));
-        rectangle.setStroke(Color.rgb(0, 95, 30));
+        rectangle.setStroke(Color.rgb(0, 80, 28));
         rectangle.setStrokeWidth(4);
-        rectangle.setArcWidth(16);
-        rectangle.setArcHeight(16);
+        rectangle.setArcWidth(20);
+        rectangle.setArcHeight(20);
+        return rectangle;
+    }
+
+    private Rectangle createHighlight(double x, double y, double height) {
+        Rectangle rectangle = new Rectangle(x, y, 18, height);
+        rectangle.setFill(Color.rgb(190, 255, 174, 0.55));
+        rectangle.setArcWidth(10);
+        rectangle.setArcHeight(10);
         return rectangle;
     }
 
@@ -112,11 +114,19 @@ public class Pipe {
         return view;
     }
 
-    public Bounds getTopBounds() {
-        return topGroup.getBoundsInParent();
+    public boolean collides(Bounds birdBounds) {
+        return birdBounds.intersects(getSolidBounds(topBody))
+                || birdBounds.intersects(getSolidBounds(topCap))
+                || birdBounds.intersects(getSolidBounds(bottomBody))
+                || birdBounds.intersects(getSolidBounds(bottomCap));
     }
 
-    public Bounds getBottomBounds() {
-        return bottomGroup.getBoundsInParent();
+    private Bounds getSolidBounds(Rectangle rectangle) {
+        return new BoundingBox(
+                rectangle.getX() + view.getLayoutX(),
+                rectangle.getY() + view.getLayoutY(),
+                rectangle.getWidth(),
+                rectangle.getHeight()
+        );
     }
 }
