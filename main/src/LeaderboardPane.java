@@ -17,29 +17,43 @@ public class LeaderboardPane extends VBox {
 
     public LeaderboardPane() {
         setSpacing(18);
-        setPadding(new Insets(28));
+        setPadding(new Insets(28, 32, 28, 32));
         setAlignment(Pos.TOP_CENTER);
-        setPrefWidth(520);
-        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.97), rgba(222,243,255,0.95));"
-                + "-fx-background-radius: 22;"
-                + "-fx-border-color: #2d6f9e;"
-                + "-fx-border-width: 3;"
-                + "-fx-border-radius: 22;");
+        setPrefWidth(552);
+        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(11,34,70,0.9), rgba(28,79,122,0.92), rgba(41,119,139,0.92));"
+                + "-fx-background-radius: 24;"
+                + "-fx-border-color: rgba(134,235,255,0.95);"
+                + "-fx-border-width: 2.6;"
+                + "-fx-border-radius: 24;"
+                + "-fx-effect: dropshadow(gaussian, rgba(8,21,47,0.34), 18, 0.18, 0, 8);");
 
-        titleText.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, 28));
-        titleText.setFill(Color.rgb(28, 103, 159));
+        titleText.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 30));
+        titleText.setFill(Color.rgb(255, 241, 190));
 
         leaderboardText.setFont(Font.font("Consolas", FontWeight.BOLD, 16));
-        leaderboardText.setFill(Color.rgb(20, 58, 88));
-        leaderboardText.setWrappingWidth(430);
+        leaderboardText.setFill(Color.rgb(231, 248, 255));
+        leaderboardText.setWrappingWidth(466);
 
         backButton.setPrefWidth(220);
-        backButton.setFont(Font.font("Verdana", FontWeight.BOLD, 15));
-        backButton.setStyle("-fx-background-color: linear-gradient(#e7f6ff, #8dd4ff);"
-                + "-fx-background-radius: 16;"
-                + "-fx-border-color: #296897;"
+        backButton.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 15));
+        backButton.setStyle("-fx-background-color: linear-gradient(#fff1a7, #ffc55a);"
+                + "-fx-background-radius: 18;"
+                + "-fx-border-color: #57d8ff;"
                 + "-fx-border-width: 2;"
-                + "-fx-border-radius: 16;");
+                + "-fx-border-radius: 18;"
+                + "-fx-text-fill: #17344b;");
+        backButton.setOnMouseEntered(event -> backButton.setStyle("-fx-background-color: linear-gradient(#fff7c8, #ffd37a);"
+                + "-fx-background-radius: 18;"
+                + "-fx-border-color: #57d8ff;"
+                + "-fx-border-width: 2;"
+                + "-fx-border-radius: 18;"
+                + "-fx-text-fill: #17344b;"));
+        backButton.setOnMouseExited(event -> backButton.setStyle("-fx-background-color: linear-gradient(#fff1a7, #ffc55a);"
+                + "-fx-background-radius: 18;"
+                + "-fx-border-color: #57d8ff;"
+                + "-fx-border-width: 2;"
+                + "-fx-border-radius: 18;"
+                + "-fx-text-fill: #17344b;"));
 
         getChildren().addAll(titleText, leaderboardText, backButton);
     }

@@ -121,27 +121,27 @@ public class GamePane extends Pane {
         gameOverPanel.setStroke(Color.rgb(177, 84, 22, 0.95));
         gameOverPanel.setStrokeWidth(3);
 
-        scoreText = createText("Score 0", 24, Color.WHITE);
+        scoreText = createText("Score 0", 22, Color.rgb(244, 250, 255));
         scoreText.setLayoutX(38);
-        scoreText.setLayoutY(52);
+        scoreText.setLayoutY(50);
 
-        playerText = createText("Player none", 15, Color.WHITE);
+        playerText = createText("Player none", 14, Color.rgb(221, 245, 255));
         playerText.setLayoutX(38);
         playerText.setLayoutY(82);
 
-        messageText = createText("", 38, Color.WHITE);
+        messageText = createText("", 36, Color.rgb(255, 248, 210));
         messageText.setLayoutX(280);
         messageText.setLayoutY(150);
 
-        subMessageText = createText("", 18, Color.rgb(255, 248, 180));
+        subMessageText = createText("", 18, Color.rgb(228, 246, 255));
         subMessageText.setLayoutX(250);
         subMessageText.setLayoutY(186);
 
-        gameOverScoreText = createText("Score 0", 22, Color.rgb(84, 48, 20));
+        gameOverScoreText = createText("Score 0", 21, Color.rgb(70, 48, 23));
         gameOverScoreText.setLayoutX(325);
         gameOverScoreText.setLayoutY(378);
 
-        highScoreText = createText("Best 0", 22, Color.rgb(84, 48, 20));
+        highScoreText = createText("Best 0", 21, Color.rgb(70, 48, 23));
         highScoreText.setLayoutX(325);
         highScoreText.setLayoutY(414);
 
@@ -195,10 +195,10 @@ public class GamePane extends Pane {
 
     private Text createText(String value, int size, Color fill) {
         Text text = new Text(value);
-        text.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, size));
+        text.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, size));
         text.setFill(fill);
-        text.setStroke(Color.rgb(40, 40, 40, 0.65));
-        text.setStrokeWidth(size >= 24 ? 1.5 : 0.8);
+        text.setStroke(Color.rgb(10, 24, 38, size >= 24 ? 0.72 : 0.55));
+        text.setStrokeWidth(size >= 24 ? 1.6 : 1.0);
         return text;
     }
 
@@ -555,38 +555,74 @@ public class GamePane extends Pane {
 
     private void drawBackground() {
         drawSky();
+        drawFarLight();
         drawClouds();
-        drawHillsAndTrees();
+        drawFloatingIslands();
+        drawFarMountains();
+        drawNearMountains();
+        drawForestBand();
         drawGround();
     }
 
     private void drawSky() {
         graphics.setFill(new LinearGradient(
                 0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(74, 194, 255)),
-                new Stop(0.45, Color.rgb(135, 225, 255)),
-                new Stop(1, Color.rgb(248, 250, 255))
+                new Stop(0, Color.rgb(63, 113, 224)),
+                new Stop(0.28, Color.rgb(111, 186, 255)),
+                new Stop(0.58, Color.rgb(148, 240, 238)),
+                new Stop(1, Color.rgb(255, 212, 163))
         ));
         graphics.fillRect(0, 0, width, height);
+    }
 
+    private void drawFarLight() {
         graphics.setFill(new RadialGradient(
                 0, 0,
-                0.8, 0.15,
-                0.25,
+                0.82, 0.18,
+                0.26,
                 true,
                 CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(255, 249, 183, 0.95)),
-                new Stop(1, Color.rgb(255, 249, 183, 0))
+                new Stop(0, Color.rgb(255, 246, 171, 0.98)),
+                new Stop(0.4, Color.rgb(255, 222, 143, 0.65)),
+                new Stop(1, Color.rgb(255, 222, 143, 0))
         ));
-        graphics.fillOval(720, 28, 180, 180);
+        graphics.fillOval(700, 12, 210, 210);
+
+        graphics.setFill(Color.rgb(255, 255, 255, 0.08));
+        graphics.fillOval(-120, -40, 340, 180);
+        graphics.fillOval(320, 10, 420, 140);
+    }
+
+    private void drawFloatingIslands() {
+        drawIsland(120 + Math.sin(animationTime * 0.22) * 10, 160, 0.78);
+        drawIsland(702 + Math.sin(animationTime * 0.17) * 12, 148, 0.92);
+    }
+
+    private void drawIsland(double x, double y, double scale) {
+        graphics.setFill(Color.rgb(95, 196, 122));
+        graphics.fillOval(x, y, 138 * scale, 32 * scale);
+        graphics.setFill(Color.rgb(72, 132, 101));
+        graphics.fillRoundRect(x + 18 * scale, y + 12 * scale, 92 * scale, 30 * scale, 18, 18);
+        graphics.setFill(Color.rgb(103, 82, 66));
+        graphics.fillPolygon(
+                new double[]{x + 18 * scale, x + 42 * scale, x + 64 * scale, x + 90 * scale, x + 110 * scale},
+                new double[]{y + 24 * scale, y + 52 * scale, y + 36 * scale, y + 60 * scale, y + 22 * scale},
+                5
+        );
+        graphics.setFill(Color.rgb(46, 146, 88));
+        graphics.fillOval(x + 24 * scale, y - 10 * scale, 24 * scale, 20 * scale);
+        graphics.fillOval(x + 46 * scale, y - 18 * scale, 30 * scale, 26 * scale);
+        graphics.fillOval(x + 72 * scale, y - 8 * scale, 26 * scale, 18 * scale);
+        graphics.setFill(Color.rgb(136, 245, 167, 0.35));
+        graphics.fillOval(x + 18 * scale, y + 6 * scale, 86 * scale, 8 * scale);
     }
 
     private void drawClouds() {
         graphics.setFill(Color.rgb(255, 255, 255, 0.95));
-        drawCloud(70 + Math.sin(animationTime * 0.24) * 20, 92, 1.06);
-        drawCloud(320 + Math.sin(animationTime * 0.21) * 16, 150, 0.94);
-        drawCloud(640 + Math.sin(animationTime * 0.17) * 24, 76, 1.18);
-        drawCloud(845 + Math.sin(animationTime * 0.19) * 18, 132, 0.78);
+        drawCloud(42 + Math.sin(animationTime * 0.24) * 20, 102, 1.1);
+        drawCloud(272 + Math.sin(animationTime * 0.21) * 16, 174, 0.98);
+        drawCloud(585 + Math.sin(animationTime * 0.17) * 24, 86, 1.24);
+        drawCloud(828 + Math.sin(animationTime * 0.19) * 18, 152, 0.82);
     }
 
     private void drawCloud(double x, double y, double scale) {
@@ -598,46 +634,81 @@ public class GamePane extends Pane {
         graphics.setFill(Color.rgb(255, 255, 255, 0.95));
     }
 
-    private void drawHillsAndTrees() {
+    private void drawFarMountains() {
+        double groundTop = height - GROUND_HEIGHT;
+        graphics.setFill(Color.rgb(121, 136, 214, 0.55));
+        graphics.fillPolygon(
+                new double[]{-80, 90, 255, 400, 580, 760, 930, 1090},
+                new double[]{groundTop - 8, groundTop - 170, groundTop - 70, groundTop - 220, groundTop - 88, groundTop - 204, groundTop - 96, groundTop - 10},
+                8
+        );
+        graphics.setFill(Color.rgb(255, 255, 255, 0.14));
+        graphics.fillPolygon(
+                new double[]{68, 140, 194, 246},
+                new double[]{groundTop - 148, groundTop - 188, groundTop - 136, groundTop - 98},
+                4
+        );
+    }
+
+    private void drawNearMountains() {
+        double groundTop = height - GROUND_HEIGHT;
+        graphics.setFill(Color.rgb(84, 166, 180));
+        graphics.fillPolygon(
+                new double[]{-80, 110, 290, 446, 612, 826, 1040},
+                new double[]{groundTop + 10, groundTop - 122, groundTop - 26, groundTop - 162, groundTop - 52, groundTop - 174, groundTop + 14},
+                7
+        );
+
+        graphics.setFill(Color.rgb(123, 213, 195, 0.24));
+        graphics.fillPolygon(
+                new double[]{90, 160, 252, 320},
+                new double[]{groundTop - 102, groundTop - 122, groundTop - 76, groundTop - 44},
+                4
+        );
+    }
+
+    private void drawForestBand() {
         double groundTop = height - GROUND_HEIGHT;
 
-        graphics.setFill(Color.rgb(116, 224, 102));
-        graphics.fillOval(-140, groundTop - 136, 420, 218);
-        graphics.setFill(Color.rgb(73, 192, 92));
-        graphics.fillOval(145, groundTop - 178, 540, 286);
-        graphics.setFill(Color.rgb(129, 230, 114));
-        graphics.fillOval(610, groundTop - 126, 432, 212);
+        graphics.setFill(Color.rgb(84, 196, 118));
+        graphics.fillOval(-120, groundTop - 120, 410, 198);
+        graphics.setFill(Color.rgb(58, 168, 117));
+        graphics.fillOval(160, groundTop - 154, 520, 252);
+        graphics.setFill(Color.rgb(106, 216, 142));
+        graphics.fillOval(612, groundTop - 112, 420, 192);
 
         for (int i = 0; i < 9; i++) {
             double treeX = 55 + i * 105;
-            graphics.setFill(Color.rgb(109, 77, 42));
-            graphics.fillRoundRect(treeX, groundTop - 68, 16, 68, 8, 8);
-            graphics.setFill(Color.rgb(44, 156, 72));
-            graphics.fillOval(treeX - 24, groundTop - 120, 66, 58);
-            graphics.setFill(Color.rgb(79, 188, 88));
-            graphics.fillOval(treeX - 8, groundTop - 135, 56, 54);
+            graphics.setFill(Color.rgb(108, 76, 44));
+            graphics.fillRoundRect(treeX, groundTop - 72, 16, 72, 8, 8);
+            graphics.setFill(Color.rgb(35, 135, 86));
+            graphics.fillOval(treeX - 28, groundTop - 126, 70, 64);
+            graphics.setFill(Color.rgb(65, 184, 110));
+            graphics.fillOval(treeX - 10, groundTop - 142, 58, 56);
+            graphics.setFill(Color.rgb(140, 244, 186, 0.28));
+            graphics.fillOval(treeX - 8, groundTop - 122, 34, 12);
         }
     }
 
     private void drawGround() {
         double groundTop = height - GROUND_HEIGHT;
 
-        graphics.setFill(Color.rgb(58, 182, 64));
+        graphics.setFill(Color.rgb(57, 188, 98));
         graphics.fillRect(0, groundTop, width, 28);
 
-        graphics.setFill(Color.rgb(151, 236, 87));
+        graphics.setFill(Color.rgb(156, 242, 120));
         for (double x = -groundScroll; x < width; x += 30) {
             graphics.fillOval(x, groundTop + 4, 30, 14);
         }
 
         graphics.setFill(new LinearGradient(
                 0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(234, 206, 123)),
-                new Stop(1, Color.rgb(183, 143, 71))
+                new Stop(0, Color.rgb(235, 195, 118)),
+                new Stop(1, Color.rgb(170, 123, 74))
         ));
         graphics.fillRect(0, groundTop + 28, width, GROUND_HEIGHT - 28);
 
-        graphics.setFill(Color.rgb(161, 118, 55, 0.75));
+        graphics.setFill(Color.rgb(152, 105, 57, 0.72));
         for (double x = -groundScroll; x < width + 60; x += 46) {
             graphics.fillRoundRect(x, groundTop + 56, 24, 6, 6, 6);
             graphics.fillOval(x + 30, groundTop + 76, 8, 4);

@@ -18,24 +18,25 @@ public class MainMenuPane extends VBox {
     private final Button exitButton = new Button("Exit");
 
     public MainMenuPane() {
-        setSpacing(16);
-        setPadding(new Insets(34));
+        setSpacing(18);
+        setPadding(new Insets(36, 34, 36, 34));
         setAlignment(Pos.CENTER);
-        setPrefWidth(340);
-        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.96), rgba(240,251,255,0.95));"
-                + "-fx-background-radius: 24;"
-                + "-fx-border-color: rgba(50,140,198,0.95);"
-                + "-fx-border-width: 3;"
-                + "-fx-border-radius: 24;");
+        setPrefWidth(360);
+        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(16,33,69,0.86), rgba(22,67,96,0.88) 55%, rgba(29,111,124,0.88));"
+                + "-fx-background-radius: 28;"
+                + "-fx-border-color: rgba(132,234,255,0.95);"
+                + "-fx-border-width: 2.5;"
+                + "-fx-border-radius: 28;"
+                + "-fx-effect: dropshadow(gaussian, rgba(7,20,49,0.38), 20, 0.25, 0, 8);");
 
-        titleText.setFont(Font.font("Verdana", FontWeight.EXTRA_BOLD, 28));
-        titleText.setFill(Color.rgb(226, 67, 54));
-        titleText.setStroke(Color.rgb(40, 93, 138));
-        titleText.setStrokeWidth(1.6);
+        titleText.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 30));
+        titleText.setFill(Color.rgb(255, 244, 187));
+        titleText.setStroke(Color.rgb(22, 120, 145));
+        titleText.setStrokeWidth(1.8);
 
-        statusText.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
-        statusText.setFill(Color.rgb(56, 78, 102));
-        statusText.setWrappingWidth(270);
+        statusText.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 14));
+        statusText.setFill(Color.rgb(225, 247, 255));
+        statusText.setWrappingWidth(286);
 
         styleButton(createAccountButton);
         styleButton(loginButton);
@@ -56,15 +57,30 @@ public class MainMenuPane extends VBox {
     }
 
     private void styleButton(Button button) {
-        button.setPrefWidth(234);
-        button.setPrefHeight(44);
-        button.setFont(Font.font("Verdana", FontWeight.BOLD, 16));
-        button.setStyle("-fx-background-color: linear-gradient(#fff4af, #ffce55);"
-                + "-fx-background-radius: 16;"
-                + "-fx-border-color: #2f89bf;"
-                + "-fx-border-width: 2.4;"
-                + "-fx-border-radius: 16;"
-                + "-fx-text-fill: #24435b;");
+        button.setPrefWidth(244);
+        button.setPrefHeight(46);
+        button.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 16));
+        button.setStyle(baseButtonStyle("#ffe88f", "#ffb84b", "#17344b"));
+        button.setOnMouseEntered(event -> button.setStyle(baseButtonStyle("#fff3bc", "#ffc96a", "#17344b")));
+        button.setOnMouseExited(event -> button.setStyle(baseButtonStyle("#ffe88f", "#ffb84b", "#17344b")));
+        button.setOnMousePressed(event -> button.setStyle(baseButtonStyle("#ffd86a", "#f49d2d", "#17344b")));
+        button.setOnMouseReleased(event -> {
+            if (button.isHover()) {
+                button.setStyle(baseButtonStyle("#fff3bc", "#ffc96a", "#17344b"));
+            } else {
+                button.setStyle(baseButtonStyle("#ffe88f", "#ffb84b", "#17344b"));
+            }
+        });
+    }
+
+    private String baseButtonStyle(String top, String bottom, String textColor) {
+        return "-fx-background-color: linear-gradient(" + top + ", " + bottom + ");"
+                + "-fx-background-radius: 18;"
+                + "-fx-border-color: #58d8ff;"
+                + "-fx-border-width: 2.2;"
+                + "-fx-border-radius: 18;"
+                + "-fx-text-fill: " + textColor + ";"
+                + "-fx-effect: dropshadow(gaussian, rgba(8,21,47,0.22), 10, 0.18, 0, 3);";
     }
 
     public Button getCreateAccountButton() {
