@@ -10,6 +10,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
@@ -23,6 +24,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.io.File;
+import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +65,7 @@ public class GamePane extends Pane {
     private final int height;
     private final Canvas backgroundCanvas;
     private final GraphicsContext graphics;
+    private final Image backgroundImage;
     private final Bird bird;
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final Random random = new Random();
@@ -102,6 +106,7 @@ public class GamePane extends Pane {
         backgroundCanvas = new Canvas(width, height);
         graphics = backgroundCanvas.getGraphicsContext2D();
         getChildren().add(backgroundCanvas);
+        backgroundImage = loadImageAsset("background-modern.png");
 
         bird = new Bird(240, height / 2.0);
         bird.getView().setVisible(false);
@@ -110,8 +115,8 @@ public class GamePane extends Pane {
         hudPanel = new Rectangle(18, 18, 232, 88);
         hudPanel.setArcWidth(26);
         hudPanel.setArcHeight(26);
-        hudPanel.setFill(Color.rgb(13, 42, 79, 0.58));
-        hudPanel.setStroke(Color.rgb(153, 240, 255, 0.62));
+        hudPanel.setFill(Color.rgb(16, 38, 74, 0.54));
+        hudPanel.setStroke(Color.rgb(182, 245, 255, 0.72));
         hudPanel.setStrokeWidth(1.6);
 
         gameOverPanel = new Rectangle(272, 222, 456, 290);
@@ -554,15 +559,47 @@ public class GamePane extends Pane {
     }
 
     private void drawBackground() {
-        drawSky();
-        drawFarLight();
-        drawClouds();
-        drawCitySilhouette();
-        drawFloatingIslands();
-        drawFarMountains();
-        drawNearMountains();
-        drawForestBand();
-        drawGround();
+        if (backgroundImage != null) {
+            graphics.drawImage(backgroundImage, 0, 0, width, height);
+            graphics.setFill(new LinearGradient(
+                    0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
+                    new Stop(0, Color.rgb(20, 60, 130, 0.14)),
+                    new Stop(0.55, Color.rgb(0, 0, 0, 0)),
+                    new Stop(1, Color.rgb(18, 76, 54, 0.08))
+            ));
+            graphics.fillRect(0, 0, width, height);
+        } else {
+            drawSky();
+            drawFarLight();
+            drawClouds();
+            drawCitySilhouette();
+            drawFloatingIslands();
+            drawFarMountains();
+            drawNearMountains();
+            drawForestBand();
+            drawGround();
+        }
+    }
+
+    private Image loadImageAsset(String fileName) {
+        URL resource = getClass().getResource("/images/" + fileName);
+        if (resource != null) {
+            return new Image(resource.toExternalForm(), true);
+        }
+
+        String[] possiblePaths = {
+                "main/src/main/resources/images/" + fileName,
+                "src/main/resources/images/" + fileName
+        };
+
+        for (String path : possiblePaths) {
+            File file = new File(path);
+            if (file.exists()) {
+                return new Image(file.toURI().toString(), true);
+            }
+        }
+
+        return null;
     }
 
     private void drawSky() {
