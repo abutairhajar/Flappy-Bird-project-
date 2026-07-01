@@ -93,7 +93,10 @@ public class GamePane extends Pane {
     private final Text highScoreText;
     private final Text restartText;
     private final Text menuText;
+    private final Text scoreIconText;
+    private final Text playerIconText;
     private final Rectangle hudPanel;
+    private final Rectangle hudDivider;
     private final Rectangle gameOverOverlay;
     private final Rectangle gameOverPanel;
 
@@ -114,12 +117,22 @@ public class GamePane extends Pane {
         bird.getView().setVisible(false);
         getChildren().add(bird.getView());
 
-        hudPanel = new Rectangle(18, 18, 246, 106);
-        hudPanel.setArcWidth(28);
-        hudPanel.setArcHeight(28);
-        hudPanel.setFill(Color.rgb(11, 31, 67, 0.62));
-        hudPanel.setStroke(Color.rgb(184, 244, 255, 0.86));
-        hudPanel.setStrokeWidth(1.8);
+        hudPanel = new Rectangle(18, 18, 304, 148);
+        hudPanel.setArcWidth(34);
+        hudPanel.setArcHeight(34);
+        hudPanel.setFill(new LinearGradient(
+                0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.rgb(6, 41, 98, 0.9)),
+                new Stop(0.58, Color.rgb(9, 33, 78, 0.9)),
+                new Stop(1, Color.rgb(5, 24, 60, 0.92))
+        ));
+        hudPanel.setStroke(Color.rgb(72, 210, 255, 0.94));
+        hudPanel.setStrokeWidth(2.6);
+
+        hudDivider = new Rectangle(38, 92, 264, 2.3);
+        hudDivider.setArcWidth(4);
+        hudDivider.setArcHeight(4);
+        hudDivider.setFill(Color.rgb(74, 187, 255, 0.54));
 
         gameOverOverlay = new Rectangle(0, 0, width, height);
         gameOverOverlay.setFill(Color.rgb(9, 18, 44, 0.28));
@@ -131,13 +144,21 @@ public class GamePane extends Pane {
         gameOverPanel.setStroke(Color.rgb(243, 170, 56, 0.98));
         gameOverPanel.setStrokeWidth(4.0);
 
-        scoreText = createText("SCORE\n0", 24, Color.rgb(255, 240, 131));
-        scoreText.setLayoutX(36);
-        scoreText.setLayoutY(54);
+        scoreIconText = createHudIcon("\uD83C\uDFC6", 24, Color.rgb(255, 200, 54));
+        scoreIconText.setLayoutX(42);
+        scoreIconText.setLayoutY(61);
 
-        playerText = createText("PLAYER\nNONE", 15, Color.rgb(230, 247, 255));
-        playerText.setLayoutX(36);
-        playerText.setLayoutY(112);
+        playerIconText = createHudIcon("\uD83D\uDC64", 24, Color.rgb(255, 101, 88));
+        playerIconText.setLayoutX(44);
+        playerIconText.setLayoutY(126);
+
+        scoreText = createText("SCORE\n0", 24, Color.rgb(255, 208, 62));
+        scoreText.setLayoutX(96);
+        scoreText.setLayoutY(55);
+
+        playerText = createText("PLAYER\nNONE", 18, Color.rgb(244, 248, 255));
+        playerText.setLayoutX(96);
+        playerText.setLayoutY(122);
 
         messageText = createText("", 54, Color.rgb(21, 39, 84));
         messageText.setWrappingWidth(440);
@@ -172,7 +193,8 @@ public class GamePane extends Pane {
         menuText.setLayoutX(300);
         menuText.setLayoutY(510);
 
-        getChildren().addAll(hudPanel, gameOverOverlay, gameOverPanel, scoreText, playerText, messageText, subMessageText,
+        getChildren().addAll(hudPanel, hudDivider, scoreIconText, playerIconText,
+                gameOverOverlay, gameOverPanel, scoreText, playerText, messageText, subMessageText,
                 gameOverScoreText, highScoreText, restartText, menuText);
 
         mainMenuPane.setLayoutX((width - 360) / 2.0);
@@ -218,6 +240,15 @@ public class GamePane extends Pane {
         text.setFill(fill);
         text.setStroke(Color.rgb(10, 24, 44, size >= 24 ? 0.76 : 0.56));
         text.setStrokeWidth(size >= 24 ? 1.9 : 1.0);
+        return text;
+    }
+
+    private Text createHudIcon(String value, int size, Color fill) {
+        Text text = new Text(value);
+        text.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, size));
+        text.setFill(fill);
+        text.setStroke(Color.rgb(9, 22, 42, 0.5));
+        text.setStrokeWidth(0.9);
         return text;
     }
 
@@ -284,6 +315,9 @@ public class GamePane extends Pane {
         bird.getView().setVisible(false);
         scoreText.setVisible(false);
         hudPanel.setVisible(false);
+        hudDivider.setVisible(false);
+        scoreIconText.setVisible(false);
+        playerIconText.setVisible(false);
         playerText.setVisible(true);
         gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
@@ -337,6 +371,9 @@ public class GamePane extends Pane {
 
         scoreText.setVisible(false);
         playerText.setVisible(false);
+        hudDivider.setVisible(false);
+        scoreIconText.setVisible(false);
+        playerIconText.setVisible(false);
         gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
         messageText.setVisible(false);
@@ -378,18 +415,21 @@ public class GamePane extends Pane {
 
         scoreText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 24));
         scoreText.setText("SCORE\n0");
-        scoreText.setLayoutX(36);
-        scoreText.setLayoutY(54);
-        scoreText.setFill(Color.rgb(255, 240, 131));
-        scoreText.setStroke(Color.rgb(10, 24, 44, 0.76));
+        scoreText.setLayoutX(96);
+        scoreText.setLayoutY(55);
+        scoreText.setFill(Color.rgb(255, 208, 62));
+        scoreText.setStroke(Color.rgb(10, 24, 44, 0.72));
         scoreText.setStrokeWidth(1.9);
         scoreText.setVisible(true);
         hudPanel.setVisible(true);
+        hudDivider.setVisible(true);
+        scoreIconText.setVisible(true);
+        playerIconText.setVisible(true);
         playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
-        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 15));
-        playerText.setLayoutX(36);
-        playerText.setLayoutY(112);
-        playerText.setFill(Color.rgb(230, 247, 255));
+        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 18));
+        playerText.setLayoutX(96);
+        playerText.setLayoutY(122);
+        playerText.setFill(Color.rgb(244, 248, 255));
         playerText.setStroke(Color.rgb(10, 24, 44, 0.56));
         playerText.setStrokeWidth(1.0);
         playerText.setVisible(true);
@@ -520,6 +560,9 @@ public class GamePane extends Pane {
         getChildren().add(1, pipe.getView());
         bird.getView().toFront();
         hudPanel.toFront();
+        hudDivider.toFront();
+        scoreIconText.toFront();
+        playerIconText.toFront();
         scoreText.toFront();
         playerText.toFront();
         if (currentScreen == Screen.GAME_OVER) {
