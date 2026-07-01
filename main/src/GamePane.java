@@ -197,8 +197,8 @@ public class GamePane extends Pane {
                 gameOverOverlay, gameOverPanel, scoreText, playerText, messageText, subMessageText,
                 gameOverScoreText, highScoreText, restartText, menuText);
 
-        mainMenuPane.setLayoutX((width - 430) / 2.0);
-        mainMenuPane.setLayoutY(128);
+        mainMenuPane.setLayoutX((width - 388) / 2.0);
+        mainMenuPane.setLayoutY(110);
         leaderboardPane.setLayoutX((width - 552) / 2.0);
         leaderboardPane.setLayoutY(112);
         getChildren().addAll(mainMenuPane, leaderboardPane);
@@ -255,24 +255,35 @@ public class GamePane extends Pane {
     private void configureMenuPlayerCard() {
         hudPanel.setX(18);
         hudPanel.setY(18);
-        hudPanel.setWidth(292);
-        hudPanel.setHeight(96);
+        hudPanel.setWidth(258);
+        hudPanel.setHeight(86);
         hudPanel.setVisible(true);
         hudDivider.setVisible(false);
+        hudPanel.setArcWidth(28);
+        hudPanel.setArcHeight(28);
+        hudPanel.setFill(new LinearGradient(
+                0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.rgb(8, 34, 84, 0.94)),
+                new Stop(0.6, Color.rgb(8, 29, 74, 0.94)),
+                new Stop(1, Color.rgb(5, 21, 55, 0.95))
+        ));
+        hudPanel.setStroke(Color.rgb(90, 221, 255, 0.92));
+        hudPanel.setStrokeWidth(2.3);
 
         scoreIconText.setVisible(false);
         scoreText.setVisible(false);
 
         playerIconText.setText("\uD83D\uDC64");
-        playerIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 25));
-        playerIconText.setLayoutX(42);
-        playerIconText.setLayoutY(78);
+        playerIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 23));
+        playerIconText.setLayoutX(36);
+        playerIconText.setLayoutY(70);
+        playerIconText.setFill(Color.rgb(79, 196, 255));
         playerIconText.setVisible(true);
 
-        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 22));
-        playerText.setLayoutX(96);
-        playerText.setLayoutY(78);
-        playerText.setFill(Color.rgb(255, 223, 92));
+        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 20));
+        playerText.setLayoutX(82);
+        playerText.setLayoutY(70);
+        playerText.setFill(Color.rgb(255, 228, 103));
         playerText.setStroke(Color.rgb(8, 24, 48, 0.62));
         playerText.setStrokeWidth(1.0);
         playerText.setVisible(true);

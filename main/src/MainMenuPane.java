@@ -1,6 +1,7 @@
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -10,7 +11,7 @@ import javafx.scene.text.TextAlignment;
 
 public class MainMenuPane extends VBox {
 
-    private final Text titleText = new Text("Flappy Bird");
+    private final Text titleText = new Text("FLAPPY\nBIRD");
     private final Text statusText = new Text("Create an account or login to start.");
     private final Button createAccountButton = new Button("Create Account");
     private final Button loginButton = new Button("Login");
@@ -19,27 +20,35 @@ public class MainMenuPane extends VBox {
     private final Button exitButton = new Button("Exit");
 
     public MainMenuPane() {
-        setSpacing(20);
-        setPadding(new Insets(40, 36, 38, 36));
+        setSpacing(16);
+        setPadding(new Insets(26, 30, 28, 30));
         setAlignment(Pos.CENTER);
-        setPrefWidth(430);
+        setPrefWidth(388);
         setMaxWidth(USE_PREF_SIZE);
-        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(8,34,84,0.95), rgba(8,28,68,0.94) 62%, rgba(5,20,56,0.96));"
-                + "-fx-background-radius: 34;"
-                + "-fx-border-color: linear-gradient(to bottom, #ffe08a, #ffbf35 55%, #ff9d1b);"
-                + "-fx-border-width: 4;"
-                + "-fx-border-radius: 34;"
-                + "-fx-effect: dropshadow(gaussian, rgba(5,18,48,0.42), 28, 0.25, 0, 10);");
+        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(9,39,92,0.84), rgba(7,31,74,0.82) 58%, rgba(6,25,58,0.86));"
+                + "-fx-background-radius: 30;"
+                + "-fx-border-color: linear-gradient(to bottom, rgba(255,229,140,0.96), rgba(255,191,58,0.96) 55%, rgba(255,156,26,0.96));"
+                + "-fx-border-width: 3.2;"
+                + "-fx-border-radius: 30;"
+                + "-fx-effect: dropshadow(gaussian, rgba(4,16,45,0.34), 24, 0.22, 0, 8);");
 
-        titleText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 46));
-        titleText.setFill(Color.rgb(255, 249, 234));
-        titleText.setStroke(Color.rgb(14, 38, 94));
-        titleText.setStrokeWidth(2.6);
+        titleText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 43));
+        titleText.setFill(Color.rgb(255, 247, 235));
+        titleText.setStroke(Color.rgb(18, 45, 110));
+        titleText.setStrokeWidth(3.1);
+        titleText.setTextAlignment(TextAlignment.CENTER);
+        titleText.setLineSpacing(0);
+        DropShadow titleShadow = new DropShadow();
+        titleShadow.setColor(Color.rgb(8, 22, 54, 0.48));
+        titleShadow.setRadius(16);
+        titleShadow.setOffsetY(5);
+        titleText.setEffect(titleShadow);
 
-        statusText.setFont(Font.font("Segoe UI", FontWeight.BOLD, 18));
+        statusText.setFont(Font.font("Segoe UI", FontWeight.BOLD, 15));
         statusText.setFill(Color.rgb(234, 247, 255));
-        statusText.setWrappingWidth(338);
+        statusText.setWrappingWidth(292);
         statusText.setTextAlignment(TextAlignment.CENTER);
+        statusText.setOpacity(0.96);
 
         styleButton(createAccountButton, "#ffd654", "#ff9e11", "#ffffff", "#c46a00");
         styleButton(loginButton, "#43b8ff", "#1178ff", "#ffffff", "#0950b0");
@@ -60,9 +69,9 @@ public class MainMenuPane extends VBox {
     }
 
     private void styleButton(Button button, String top, String bottom, String textColor, String borderColor) {
-        button.setPrefWidth(332);
-        button.setPrefHeight(62);
-        button.setFont(Font.font("Segoe UI", FontWeight.BLACK, 19));
+        button.setPrefWidth(300);
+        button.setPrefHeight(56);
+        button.setFont(Font.font("Segoe UI", FontWeight.BLACK, 18));
         button.setStyle(baseButtonStyle(top, bottom, textColor, borderColor, 0));
         button.setOnMouseEntered(event -> button.setStyle(baseButtonStyle(lighten(top), lighten(bottom), textColor, borderColor, 0)));
         button.setOnMouseExited(event -> button.setStyle(baseButtonStyle(top, bottom, textColor, borderColor, 0)));
@@ -78,13 +87,14 @@ public class MainMenuPane extends VBox {
 
     private String baseButtonStyle(String top, String bottom, String textColor, String borderColor, int pressedOffset) {
         return "-fx-background-color: linear-gradient(" + top + ", " + bottom + ");"
-                + "-fx-background-radius: 22;"
+                + "-fx-background-radius: 20;"
                 + "-fx-border-color: " + borderColor + ";"
-                + "-fx-border-width: 2.6;"
-                + "-fx-border-radius: 22;"
+                + "-fx-border-width: 2.4;"
+                + "-fx-border-radius: 20;"
                 + "-fx-text-fill: " + textColor + ";"
-                + "-fx-padding: 0 18 0 18;"
-                + "-fx-effect: dropshadow(gaussian, rgba(8,21,47,0.26), 14, 0.2, 0, " + (4 + pressedOffset) + ");";
+                + "-fx-background-insets: 0;"
+                + "-fx-padding: 0 16 0 16;"
+                + "-fx-effect: dropshadow(gaussian, rgba(8,21,47,0.22), 12, 0.18, 0, " + (3 + pressedOffset) + ");";
     }
 
     private String lighten(String color) {
