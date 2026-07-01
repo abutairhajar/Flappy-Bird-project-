@@ -197,8 +197,8 @@ public class GamePane extends Pane {
                 gameOverOverlay, gameOverPanel, scoreText, playerText, messageText, subMessageText,
                 gameOverScoreText, highScoreText, restartText, menuText);
 
-        mainMenuPane.setLayoutX((width - 360) / 2.0);
-        mainMenuPane.setLayoutY(155);
+        mainMenuPane.setLayoutX((width - 430) / 2.0);
+        mainMenuPane.setLayoutY(128);
         leaderboardPane.setLayoutX((width - 552) / 2.0);
         leaderboardPane.setLayoutY(112);
         getChildren().addAll(mainMenuPane, leaderboardPane);
@@ -250,6 +250,69 @@ public class GamePane extends Pane {
         text.setStroke(Color.rgb(9, 22, 42, 0.5));
         text.setStrokeWidth(0.9);
         return text;
+    }
+
+    private void configureMenuPlayerCard() {
+        hudPanel.setX(18);
+        hudPanel.setY(18);
+        hudPanel.setWidth(292);
+        hudPanel.setHeight(96);
+        hudPanel.setVisible(true);
+        hudDivider.setVisible(false);
+
+        scoreIconText.setVisible(false);
+        scoreText.setVisible(false);
+
+        playerIconText.setText("\uD83D\uDC64");
+        playerIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 25));
+        playerIconText.setLayoutX(42);
+        playerIconText.setLayoutY(78);
+        playerIconText.setVisible(true);
+
+        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 22));
+        playerText.setLayoutX(96);
+        playerText.setLayoutY(78);
+        playerText.setFill(Color.rgb(255, 223, 92));
+        playerText.setStroke(Color.rgb(8, 24, 48, 0.62));
+        playerText.setStrokeWidth(1.0);
+        playerText.setVisible(true);
+    }
+
+    private void configureGameplayHud() {
+        hudPanel.setX(18);
+        hudPanel.setY(18);
+        hudPanel.setWidth(304);
+        hudPanel.setHeight(148);
+        hudPanel.setVisible(true);
+        hudDivider.setVisible(true);
+
+        scoreIconText.setText("\uD83C\uDFC6");
+        scoreIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 24));
+        scoreIconText.setLayoutX(42);
+        scoreIconText.setLayoutY(61);
+        scoreIconText.setVisible(true);
+
+        playerIconText.setText("\uD83D\uDC64");
+        playerIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 24));
+        playerIconText.setLayoutX(44);
+        playerIconText.setLayoutY(126);
+        playerIconText.setVisible(true);
+
+        scoreText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 24));
+        scoreText.setLayoutX(96);
+        scoreText.setLayoutY(55);
+        scoreText.setFill(Color.rgb(255, 208, 62));
+        scoreText.setStroke(Color.rgb(10, 24, 44, 0.72));
+        scoreText.setStrokeWidth(1.9);
+        scoreText.setVisible(true);
+
+        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 18));
+        playerText.setLayoutX(96);
+        playerText.setLayoutY(122);
+        playerText.setFill(Color.rgb(244, 248, 255));
+        playerText.setStroke(Color.rgb(10, 24, 44, 0.56));
+        playerText.setStrokeWidth(1.0);
+        playerText.setVisible(true);
     }
 
     private void setupKeyboard() {
@@ -313,12 +376,7 @@ public class GamePane extends Pane {
         stopBackgroundMusic();
 
         bird.getView().setVisible(false);
-        scoreText.setVisible(false);
-        hudPanel.setVisible(false);
-        hudDivider.setVisible(false);
-        scoreIconText.setVisible(false);
-        playerIconText.setVisible(false);
-        playerText.setVisible(true);
+        configureMenuPlayerCard();
         gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
         gameOverScoreText.setVisible(true);
@@ -371,6 +429,7 @@ public class GamePane extends Pane {
 
         scoreText.setVisible(false);
         playerText.setVisible(false);
+        hudPanel.setVisible(false);
         hudDivider.setVisible(false);
         scoreIconText.setVisible(false);
         playerIconText.setVisible(false);
@@ -413,26 +472,9 @@ public class GamePane extends Pane {
         subMessageText.setVisible(false);
         gameOverScoreText.setVisible(false);
 
-        scoreText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 24));
+        configureGameplayHud();
         scoreText.setText("SCORE\n0");
-        scoreText.setLayoutX(96);
-        scoreText.setLayoutY(55);
-        scoreText.setFill(Color.rgb(255, 208, 62));
-        scoreText.setStroke(Color.rgb(10, 24, 44, 0.72));
-        scoreText.setStrokeWidth(1.9);
-        scoreText.setVisible(true);
-        hudPanel.setVisible(true);
-        hudDivider.setVisible(true);
-        scoreIconText.setVisible(true);
-        playerIconText.setVisible(true);
         playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
-        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 18));
-        playerText.setLayoutX(96);
-        playerText.setLayoutY(122);
-        playerText.setFill(Color.rgb(244, 248, 255));
-        playerText.setStroke(Color.rgb(10, 24, 44, 0.56));
-        playerText.setStrokeWidth(1.0);
-        playerText.setVisible(true);
         gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
         highScoreText.setVisible(false);
@@ -1021,7 +1063,7 @@ public class GamePane extends Pane {
 
     private void showMessage(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Flappy Bird - Angry Bird");
+        alert.setTitle("Flappy Bird");
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();

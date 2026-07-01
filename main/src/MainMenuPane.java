@@ -6,10 +6,11 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
 
 public class MainMenuPane extends VBox {
 
-    private final Text titleText = new Text("Flappy Bird - Angry Bird");
+    private final Text titleText = new Text("Flappy Bird");
     private final Text statusText = new Text("Create an account or login to start.");
     private final Button createAccountButton = new Button("Create Account");
     private final Button loginButton = new Button("Login");
@@ -18,31 +19,33 @@ public class MainMenuPane extends VBox {
     private final Button exitButton = new Button("Exit");
 
     public MainMenuPane() {
-        setSpacing(18);
-        setPadding(new Insets(36, 34, 36, 34));
+        setSpacing(20);
+        setPadding(new Insets(40, 36, 38, 36));
         setAlignment(Pos.CENTER);
-        setPrefWidth(360);
-        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(16,33,69,0.86), rgba(22,67,96,0.88) 55%, rgba(29,111,124,0.88));"
-                + "-fx-background-radius: 28;"
-                + "-fx-border-color: rgba(132,234,255,0.95);"
-                + "-fx-border-width: 2.5;"
-                + "-fx-border-radius: 28;"
-                + "-fx-effect: dropshadow(gaussian, rgba(7,20,49,0.38), 20, 0.25, 0, 8);");
+        setPrefWidth(430);
+        setMaxWidth(USE_PREF_SIZE);
+        setStyle("-fx-background-color: linear-gradient(to bottom, rgba(8,34,84,0.95), rgba(8,28,68,0.94) 62%, rgba(5,20,56,0.96));"
+                + "-fx-background-radius: 34;"
+                + "-fx-border-color: linear-gradient(to bottom, #ffe08a, #ffbf35 55%, #ff9d1b);"
+                + "-fx-border-width: 4;"
+                + "-fx-border-radius: 34;"
+                + "-fx-effect: dropshadow(gaussian, rgba(5,18,48,0.42), 28, 0.25, 0, 10);");
 
-        titleText.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 30));
-        titleText.setFill(Color.rgb(255, 244, 187));
-        titleText.setStroke(Color.rgb(22, 120, 145));
-        titleText.setStrokeWidth(1.8);
+        titleText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 46));
+        titleText.setFill(Color.rgb(255, 249, 234));
+        titleText.setStroke(Color.rgb(14, 38, 94));
+        titleText.setStrokeWidth(2.6);
 
-        statusText.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 14));
-        statusText.setFill(Color.rgb(225, 247, 255));
-        statusText.setWrappingWidth(286);
+        statusText.setFont(Font.font("Segoe UI", FontWeight.BOLD, 18));
+        statusText.setFill(Color.rgb(234, 247, 255));
+        statusText.setWrappingWidth(338);
+        statusText.setTextAlignment(TextAlignment.CENTER);
 
-        styleButton(createAccountButton);
-        styleButton(loginButton);
-        styleButton(startGameButton);
-        styleButton(leaderboardButton);
-        styleButton(exitButton);
+        styleButton(createAccountButton, "#ffd654", "#ff9e11", "#ffffff", "#c46a00");
+        styleButton(loginButton, "#43b8ff", "#1178ff", "#ffffff", "#0950b0");
+        styleButton(startGameButton, "#86df27", "#39a811", "#ffffff", "#1d7900");
+        styleButton(leaderboardButton, "#b66cff", "#7431db", "#ffffff", "#5220a7");
+        styleButton(exitButton, "#ff6a54", "#dc1f1f", "#ffffff", "#a81616");
         startGameButton.setDisable(true);
 
         getChildren().addAll(
@@ -56,31 +59,64 @@ public class MainMenuPane extends VBox {
         );
     }
 
-    private void styleButton(Button button) {
-        button.setPrefWidth(244);
-        button.setPrefHeight(46);
-        button.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 16));
-        button.setStyle(baseButtonStyle("#ffe88f", "#ffb84b", "#17344b"));
-        button.setOnMouseEntered(event -> button.setStyle(baseButtonStyle("#fff3bc", "#ffc96a", "#17344b")));
-        button.setOnMouseExited(event -> button.setStyle(baseButtonStyle("#ffe88f", "#ffb84b", "#17344b")));
-        button.setOnMousePressed(event -> button.setStyle(baseButtonStyle("#ffd86a", "#f49d2d", "#17344b")));
+    private void styleButton(Button button, String top, String bottom, String textColor, String borderColor) {
+        button.setPrefWidth(332);
+        button.setPrefHeight(62);
+        button.setFont(Font.font("Segoe UI", FontWeight.BLACK, 19));
+        button.setStyle(baseButtonStyle(top, bottom, textColor, borderColor, 0));
+        button.setOnMouseEntered(event -> button.setStyle(baseButtonStyle(lighten(top), lighten(bottom), textColor, borderColor, 0)));
+        button.setOnMouseExited(event -> button.setStyle(baseButtonStyle(top, bottom, textColor, borderColor, 0)));
+        button.setOnMousePressed(event -> button.setStyle(baseButtonStyle(darken(top), darken(bottom), textColor, borderColor, 1)));
         button.setOnMouseReleased(event -> {
             if (button.isHover()) {
-                button.setStyle(baseButtonStyle("#fff3bc", "#ffc96a", "#17344b"));
+                button.setStyle(baseButtonStyle(lighten(top), lighten(bottom), textColor, borderColor, 0));
             } else {
-                button.setStyle(baseButtonStyle("#ffe88f", "#ffb84b", "#17344b"));
+                button.setStyle(baseButtonStyle(top, bottom, textColor, borderColor, 0));
             }
         });
     }
 
-    private String baseButtonStyle(String top, String bottom, String textColor) {
+    private String baseButtonStyle(String top, String bottom, String textColor, String borderColor, int pressedOffset) {
         return "-fx-background-color: linear-gradient(" + top + ", " + bottom + ");"
-                + "-fx-background-radius: 18;"
-                + "-fx-border-color: #58d8ff;"
-                + "-fx-border-width: 2.2;"
-                + "-fx-border-radius: 18;"
+                + "-fx-background-radius: 22;"
+                + "-fx-border-color: " + borderColor + ";"
+                + "-fx-border-width: 2.6;"
+                + "-fx-border-radius: 22;"
                 + "-fx-text-fill: " + textColor + ";"
-                + "-fx-effect: dropshadow(gaussian, rgba(8,21,47,0.22), 10, 0.18, 0, 3);";
+                + "-fx-padding: 0 18 0 18;"
+                + "-fx-effect: dropshadow(gaussian, rgba(8,21,47,0.26), 14, 0.2, 0, " + (4 + pressedOffset) + ");";
+    }
+
+    private String lighten(String color) {
+        return switch (color) {
+            case "#ffd654" -> "#ffe27f";
+            case "#ff9e11" -> "#ffb03f";
+            case "#43b8ff" -> "#6bc8ff";
+            case "#1178ff" -> "#3791ff";
+            case "#86df27" -> "#9ceb43";
+            case "#39a811" -> "#52bb27";
+            case "#b66cff" -> "#c588ff";
+            case "#7431db" -> "#8a4be5";
+            case "#ff6a54" -> "#ff8674";
+            case "#dc1f1f" -> "#ef3c3c";
+            default -> color;
+        };
+    }
+
+    private String darken(String color) {
+        return switch (color) {
+            case "#ffd654" -> "#f5c231";
+            case "#ff9e11" -> "#f18f00";
+            case "#43b8ff" -> "#22a5f3";
+            case "#1178ff" -> "#0566e5";
+            case "#86df27" -> "#72cb17";
+            case "#39a811" -> "#2c9709";
+            case "#b66cff" -> "#a455f4";
+            case "#7431db" -> "#6422cb";
+            case "#ff6a54" -> "#f2523a";
+            case "#dc1f1f" -> "#c61515";
+            default -> color;
+        };
     }
 
     public Button getCreateAccountButton() {
@@ -106,10 +142,12 @@ public class MainMenuPane extends VBox {
     public void showLoggedOutState() {
         statusText.setText("Create an account or login to start.");
         startGameButton.setDisable(true);
+        startGameButton.setOpacity(0.76);
     }
 
     public void showLoggedInState(Player player) {
         statusText.setText("Logged in as " + player.getName() + " (ID: " + player.getIdNumber() + ")");
         startGameButton.setDisable(false);
+        startGameButton.setOpacity(1.0);
     }
 }
