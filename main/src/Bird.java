@@ -2,6 +2,8 @@ import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Group;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -11,26 +13,165 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Polygon;
 
+import java.io.File;
+import java.net.URL;
+
 public class Bird {
 
-    private static final double HITBOX_WIDTH = 46;
-    private static final double HITBOX_HEIGHT = 40;
+    private static final double HITBOX_WIDTH = 50;
+    private static final double HITBOX_HEIGHT = 44;
+    private static final double SPRITE_WIDTH = 92;
 
     private final Group root = new Group();
-    private final Group wingGroup = new Group();
-    private final Group browGroup = new Group();
-    private final Circle leftPupil;
-    private final Circle rightPupil;
+    private final Group coreGroup = new Group();
+    private final Ellipse wingAura = new Ellipse(-15, 14, 26, 16);
+    private final Ellipse glowAura = new Ellipse(0, 8, 54, 48);
+    private final Ellipse bottomShadow = new Ellipse(0, 45, 22, 7);
+
+    private final Group fallbackWingGroup = new Group();
+    private final Group fallbackBrowGroup = new Group();
+    private Circle leftPupil;
+    private Circle rightPupil;
+
+    private boolean usingSprite;
     private double velocityY;
     private double flapTime;
 
     public Bird(double x, double y) {
         DropShadow shadow = new DropShadow();
-        shadow.setRadius(18);
-        shadow.setOffsetX(3);
-        shadow.setOffsetY(8);
-        shadow.setColor(Color.rgb(70, 8, 16, 0.32));
+        shadow.setRadius(20);
+        shadow.setOffsetX(4);
+        shadow.setOffsetY(9);
+        shadow.setColor(Color.rgb(48, 8, 16, 0.32));
         root.setEffect(shadow);
+
+        glowAura.setFill(new RadialGradient(
+                0,
+                0,
+                -0.15,
+                -0.2,
+                1,
+                true,
+                CycleMethod.NO_CYCLE,
+                new Stop(0, Color.rgb(255, 192, 96, 0.22)),
+                new Stop(0.45, Color.rgb(255, 92, 74, 0.16)),
+                new Stop(1, Color.rgb(255, 92, 74, 0))
+        ));
+
+        wingAura.setFill(new RadialGradient(
+                0,
+                0,
+                0.22,
+                0.3,
+                1,
+                true,
+                CycleMethod.NO_CYCLE,
+                new Stop(0, Color.rgb(255, 145, 108, 0.48)),
+                new Stop(0.65, Color.rgb(222, 32, 54, 0.26)),
+                new Stop(1, Color.rgb(222, 32, 54, 0))
+        ));
+        wingAura.setRotate(-18);
+
+        bottomShadow.setFill(Color.rgb(18, 32, 64, 0.18));
+
+        Image spriteImage = loadImageAsset("bird-modern.png");
+        if (spriteImage != null) {
+            usingSprite = true;
+            ImageView spriteView = new ImageView(spriteImage);
+            spriteView.setPreserveRatio(true);
+            spriteView.setFitWidth(SPRITE_WIDTH);
+            spriteView.setLayoutX(-SPRITE_WIDTH / 2.0);
+            spriteView.setLayoutY(-SPRITE_WIDTH / 2.0 - 3);
+            coreGroup.getChildren().add(spriteView);
+        } else {
+            usingSprite = false;
+            coreGroup.getChildren().add(createFallbackBirdArt());
+        }
+
+        root.getChildren().addAll(glowAura, bottomShadow, wingAura, coreGroup);
+        setPosition(x, y);
+    }
+
+    public void update(double gravity, double deltaTime) {
+        velocityY += gravity;
+        root.setLayoutY(root.getLayoutY() + velocityY);
+
+        flapTime += deltaTime * (6.8 + Math.abs(velocityY) * 0.2);
+        double flap = Math.sin(flapTime);
+        double liftPulse = (flap + 1) * 0.5;
+
+        wingAura.setScaleX(0.92 + liftPulse * 0.18);
+        wingAura.setScaleY(0.78 + liftPulse * 0.44);
+        wingAura.setTranslateX(-8 - liftPulse * 8);
+        wingAura.setTranslateY(4 + flap * 5);
+        wingAura.setOpacity(0.14 + liftPulse * 0.24);
+        wingAura.setRotate(-18 + flap * 16);
+
+        glowAura.setScaleX(0.97 + liftPulse * 0.06);
+        glowAura.setScaleY(0.94 + liftPulse * 0.1);
+        glowAura.setOpacity(0.2 + Math.max(0, velocityY) * 0.008);
+
+        bottomShadow.setScaleX(0.94 + Math.max(0, velocityY) * 0.01);
+        bottomShadow.setScaleY(0.92 - Math.min(0.2, Math.abs(velocityY) * 0.01));
+        bottomShadow.setOpacity(0.14 + Math.min(0.1, Math.abs(velocityY) * 0.01));
+
+        if (usingSprite) {
+            coreGroup.setScaleX(0.985 + liftPulse * 0.05);
+            coreGroup.setScaleY(1.02 - liftPulse * 0.06 + Math.max(0, velocityY) * 0.004);
+            coreGroup.setTranslateY(-2 + flap * 2.2);
+        } else {
+            fallbackWingGroup.setRotate(-26 + flap * 28);
+            fallbackWingGroup.setScaleY(0.9 + (flap + 1) * 0.17);
+            fallbackWingGroup.setScaleX(0.96 + (flap + 1) * 0.05);
+            fallbackWingGroup.setTranslateY(4 + flap * 5);
+
+            fallbackBrowGroup.setTranslateY(Math.max(-2, Math.min(3, velocityY * 0.28)));
+            leftPupil.setTranslateY(Math.max(-1.2, Math.min(2.5, velocityY * 0.22)));
+            rightPupil.setTranslateY(Math.max(-1.2, Math.min(2.5, velocityY * 0.22)));
+        }
+
+        root.setRotate(Math.max(-30, Math.min(44, velocityY * 3.45)));
+    }
+
+    public void jump(double jumpStrength) {
+        velocityY = jumpStrength;
+        flapTime += 0.85;
+    }
+
+    public void reset(double x, double y) {
+        velocityY = 0;
+        flapTime = 0;
+        wingAura.setScaleX(1);
+        wingAura.setScaleY(1);
+        wingAura.setTranslateX(0);
+        wingAura.setTranslateY(0);
+        wingAura.setOpacity(0.2);
+        glowAura.setScaleX(1);
+        glowAura.setScaleY(1);
+        glowAura.setOpacity(0.2);
+        bottomShadow.setScaleX(1);
+        bottomShadow.setScaleY(1);
+        bottomShadow.setOpacity(0.16);
+        coreGroup.setScaleX(1);
+        coreGroup.setScaleY(1);
+        coreGroup.setTranslateY(0);
+
+        if (!usingSprite) {
+            fallbackWingGroup.setRotate(-18);
+            fallbackWingGroup.setScaleY(1);
+            fallbackWingGroup.setScaleX(1);
+            fallbackWingGroup.setTranslateY(4);
+            fallbackBrowGroup.setTranslateY(0);
+            leftPupil.setTranslateY(0);
+            rightPupil.setTranslateY(0);
+        }
+
+        root.setRotate(0);
+        setPosition(x, y);
+    }
+
+    private Group createFallbackBirdArt() {
+        Group fallbackRoot = new Group();
 
         Circle bodyGlow = new Circle(0, 2, 45);
         bodyGlow.setFill(Color.rgb(255, 170, 110, 0.12));
@@ -103,10 +244,9 @@ public class Bird {
         );
         wingTip.setFill(Color.rgb(177, 20, 34));
 
-        wingGroup.getChildren().add(wingBack);
-        wingGroup.getChildren().addAll(wingFront, wingTip);
-        wingGroup.setTranslateX(-7);
-        wingGroup.setTranslateY(4);
+        fallbackWingGroup.getChildren().setAll(wingBack, wingFront, wingTip);
+        fallbackWingGroup.setTranslateX(-7);
+        fallbackWingGroup.setTranslateY(4);
 
         Polygon featherOne = new Polygon(-14, -32, -8, -60, 0, -31);
         Polygon featherTwo = new Polygon(-1, -36, 11, -64, 14, -30);
@@ -158,17 +298,17 @@ public class Bird {
         );
         leftBrow.setFill(Color.rgb(46, 19, 9));
         rightBrow.setFill(Color.rgb(46, 19, 9));
-        browGroup.getChildren().addAll(leftBrow, rightBrow);
+        fallbackBrowGroup.getChildren().setAll(leftBrow, rightBrow);
 
         Ellipse shine = new Ellipse(-16, -18, 14, 8);
         shine.setFill(Color.rgb(255, 220, 205, 0.42));
         shine.setRotate(-28);
 
-        root.getChildren().addAll(
+        fallbackRoot.getChildren().addAll(
                 bodyGlow,
                 tailBack,
                 tailFront,
-                wingGroup,
+                fallbackWingGroup,
                 body,
                 cheek,
                 belly,
@@ -181,46 +321,31 @@ public class Bird {
                 rightEye,
                 leftPupil,
                 rightPupil,
-                browGroup
+                fallbackBrowGroup
         );
 
-        setPosition(x, y);
+        return fallbackRoot;
     }
 
-    public void update(double gravity, double deltaTime) {
-        velocityY += gravity;
-        root.setLayoutY(root.getLayoutY() + velocityY);
+    private Image loadImageAsset(String fileName) {
+        URL resource = getClass().getResource("/images/" + fileName);
+        if (resource != null) {
+            return new Image(resource.toExternalForm(), true);
+        }
 
-        flapTime += deltaTime * (6.2 + Math.abs(velocityY) * 0.18);
-        double flap = Math.sin(flapTime);
-        wingGroup.setRotate(-26 + flap * 28);
-        wingGroup.setScaleY(0.9 + (flap + 1) * 0.17);
-        wingGroup.setScaleX(0.96 + (flap + 1) * 0.05);
-        wingGroup.setTranslateY(4 + flap * 5);
+        String[] possiblePaths = {
+                "main/src/main/resources/images/" + fileName,
+                "src/main/resources/images/" + fileName
+        };
 
-        browGroup.setTranslateY(Math.max(-2, Math.min(3, velocityY * 0.28)));
-        leftPupil.setTranslateY(Math.max(-1.2, Math.min(2.5, velocityY * 0.22)));
-        rightPupil.setTranslateY(Math.max(-1.2, Math.min(2.5, velocityY * 0.22)));
+        for (String path : possiblePaths) {
+            File file = new File(path);
+            if (file.exists()) {
+                return new Image(file.toURI().toString(), true);
+            }
+        }
 
-        root.setRotate(Math.max(-28, Math.min(42, velocityY * 3.4)));
-    }
-
-    public void jump(double jumpStrength) {
-        velocityY = jumpStrength;
-        flapTime += 0.7;
-    }
-
-    public void reset(double x, double y) {
-        velocityY = 0;
-        flapTime = 0;
-        wingGroup.setRotate(-18);
-        wingGroup.setScaleY(1);
-        wingGroup.setTranslateY(4);
-        browGroup.setTranslateY(0);
-        leftPupil.setTranslateY(0);
-        rightPupil.setTranslateY(0);
-        root.setRotate(0);
-        setPosition(x, y);
+        return null;
     }
 
     private void setPosition(double x, double y) {

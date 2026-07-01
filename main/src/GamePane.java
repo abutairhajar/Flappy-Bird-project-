@@ -23,12 +23,12 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
 
 import java.io.File;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
@@ -39,19 +39,19 @@ public class GamePane extends Pane {
 
     private static final boolean AUDIO_ENABLED = false;
     private static final double GROUND_HEIGHT = 95;
-    private static final double START_PIPE_SPEED = 2.6;
-    private static final double MAX_PIPE_SPEED = 5.6;
-    private static final double START_GRAVITY = 0.45;
-    private static final double MAX_GRAVITY = 0.7;
-    private static final double START_JUMP = -9.5;
-    private static final double END_JUMP = -10.15;
+    private static final double START_PIPE_SPEED = 3.0;
+    private static final double MAX_PIPE_SPEED = 6.15;
+    private static final double START_GRAVITY = 0.46;
+    private static final double MAX_GRAVITY = 0.71;
+    private static final double START_JUMP = -9.8;
+    private static final double END_JUMP = -10.35;
     private static final double MIN_PIPE_GAP = 214;
     private static final double MAX_PIPE_GAP = 302;
     private static final double MIN_PIPE_DISTANCE = 360;
     private static final double MAX_PIPE_DISTANCE = 505;
     private static final double FIRST_PIPE_X = 1340;
     private static final double NORMAL_PIPE_X = 1040;
-    private static final double DIFFICULTY_RAMP_SECONDS = 80;
+    private static final double DIFFICULTY_RAMP_SECONDS = 72;
     private static final Path PLAYERS_FILE = Path.of("players.txt");
 
     private enum Screen {
@@ -94,6 +94,7 @@ public class GamePane extends Pane {
     private final Text restartText;
     private final Text menuText;
     private final Rectangle hudPanel;
+    private final Rectangle gameOverOverlay;
     private final Rectangle gameOverPanel;
 
     public GamePane(int width, int height) {
@@ -106,59 +107,72 @@ public class GamePane extends Pane {
         backgroundCanvas = new Canvas(width, height);
         graphics = backgroundCanvas.getGraphicsContext2D();
         getChildren().add(backgroundCanvas);
-        backgroundImage = loadImageAsset("background-modern.png");
+        Image premiumBackground = loadImageAsset("background-modern-v2.png");
+        backgroundImage = premiumBackground != null ? premiumBackground : loadImageAsset("background-modern.png");
 
         bird = new Bird(240, height / 2.0);
         bird.getView().setVisible(false);
         getChildren().add(bird.getView());
 
-        hudPanel = new Rectangle(18, 18, 232, 88);
-        hudPanel.setArcWidth(26);
-        hudPanel.setArcHeight(26);
-        hudPanel.setFill(Color.rgb(16, 38, 74, 0.54));
-        hudPanel.setStroke(Color.rgb(182, 245, 255, 0.72));
-        hudPanel.setStrokeWidth(1.6);
+        hudPanel = new Rectangle(18, 18, 246, 106);
+        hudPanel.setArcWidth(28);
+        hudPanel.setArcHeight(28);
+        hudPanel.setFill(Color.rgb(11, 31, 67, 0.62));
+        hudPanel.setStroke(Color.rgb(184, 244, 255, 0.86));
+        hudPanel.setStrokeWidth(1.8);
 
-        gameOverPanel = new Rectangle(272, 222, 456, 290);
-        gameOverPanel.setArcWidth(32);
-        gameOverPanel.setArcHeight(32);
-        gameOverPanel.setFill(Color.rgb(255, 244, 220, 0.96));
-        gameOverPanel.setStroke(Color.rgb(232, 164, 66, 0.98));
-        gameOverPanel.setStrokeWidth(3.6);
+        gameOverOverlay = new Rectangle(0, 0, width, height);
+        gameOverOverlay.setFill(Color.rgb(9, 18, 44, 0.28));
 
-        scoreText = createText("SCORE\n0", 20, Color.rgb(255, 244, 164));
-        scoreText.setLayoutX(38);
-        scoreText.setLayoutY(48);
+        gameOverPanel = new Rectangle(248, 120, 504, 408);
+        gameOverPanel.setArcWidth(40);
+        gameOverPanel.setArcHeight(40);
+        gameOverPanel.setFill(Color.rgb(255, 245, 221, 0.98));
+        gameOverPanel.setStroke(Color.rgb(243, 170, 56, 0.98));
+        gameOverPanel.setStrokeWidth(4.0);
 
-        playerText = createText("PLAYER\nNONE", 14, Color.rgb(226, 247, 255));
-        playerText.setLayoutX(38);
-        playerText.setLayoutY(96);
+        scoreText = createText("SCORE\n0", 24, Color.rgb(255, 240, 131));
+        scoreText.setLayoutX(36);
+        scoreText.setLayoutY(54);
 
-        messageText = createText("", 38, Color.rgb(255, 248, 210));
-        messageText.setLayoutX(288);
-        messageText.setLayoutY(150);
+        playerText = createText("PLAYER\nNONE", 15, Color.rgb(230, 247, 255));
+        playerText.setLayoutX(36);
+        playerText.setLayoutY(112);
+
+        messageText = createText("", 54, Color.rgb(21, 39, 84));
+        messageText.setWrappingWidth(440);
+        messageText.setTextAlignment(TextAlignment.CENTER);
+        messageText.setLayoutX(280);
+        messageText.setLayoutY(184);
 
         subMessageText = createText("", 18, Color.rgb(228, 246, 255));
-        subMessageText.setLayoutX(250);
-        subMessageText.setLayoutY(186);
+        subMessageText.setVisible(false);
 
-        gameOverScoreText = createText("SCORE\n0", 20, Color.rgb(93, 49, 17));
-        gameOverScoreText.setLayoutX(444);
-        gameOverScoreText.setLayoutY(346);
+        gameOverScoreText = createText("SCORE\n0", 34, Color.rgb(18, 44, 92));
+        gameOverScoreText.setWrappingWidth(360);
+        gameOverScoreText.setTextAlignment(TextAlignment.CENTER);
+        gameOverScoreText.setLayoutX(320);
+        gameOverScoreText.setLayoutY(278);
 
-        highScoreText = createText("BEST SCORE\n0", 20, Color.rgb(93, 49, 17));
-        highScoreText.setLayoutX(392);
-        highScoreText.setLayoutY(430);
+        highScoreText = createText("BEST SCORE\n0", 30, Color.rgb(18, 44, 92));
+        highScoreText.setWrappingWidth(360);
+        highScoreText.setTextAlignment(TextAlignment.CENTER);
+        highScoreText.setLayoutX(320);
+        highScoreText.setLayoutY(372);
 
-        restartText = createText("Press R to restart", 16, Color.rgb(112, 72, 35));
-        restartText.setLayoutX(400);
-        restartText.setLayoutY(490);
+        restartText = createText("PRESS R TO RESTART", 22, Color.rgb(88, 60, 28));
+        restartText.setWrappingWidth(400);
+        restartText.setTextAlignment(TextAlignment.CENTER);
+        restartText.setLayoutX(300);
+        restartText.setLayoutY(470);
 
-        menuText = createText("Press M for main menu", 16, Color.rgb(112, 72, 35));
-        menuText.setLayoutX(388);
-        menuText.setLayoutY(518);
+        menuText = createText("PRESS M FOR MAIN MENU", 22, Color.rgb(88, 60, 28));
+        menuText.setWrappingWidth(400);
+        menuText.setTextAlignment(TextAlignment.CENTER);
+        menuText.setLayoutX(300);
+        menuText.setLayoutY(510);
 
-        getChildren().addAll(hudPanel, gameOverPanel, scoreText, playerText, messageText, subMessageText,
+        getChildren().addAll(hudPanel, gameOverOverlay, gameOverPanel, scoreText, playerText, messageText, subMessageText,
                 gameOverScoreText, highScoreText, restartText, menuText);
 
         mainMenuPane.setLayoutX((width - 360) / 2.0);
@@ -200,10 +214,10 @@ public class GamePane extends Pane {
 
     private Text createText(String value, int size, Color fill) {
         Text text = new Text(value);
-        text.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, size));
+        text.setFont(Font.font("Segoe UI", FontWeight.BLACK, size));
         text.setFill(fill);
-        text.setStroke(Color.rgb(10, 24, 38, size >= 24 ? 0.72 : 0.55));
-        text.setStrokeWidth(size >= 24 ? 1.6 : 1.0);
+        text.setStroke(Color.rgb(10, 24, 44, size >= 24 ? 0.76 : 0.56));
+        text.setStrokeWidth(size >= 24 ? 1.9 : 1.0);
         return text;
     }
 
@@ -271,34 +285,42 @@ public class GamePane extends Pane {
         scoreText.setVisible(false);
         hudPanel.setVisible(false);
         playerText.setVisible(true);
+        gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
-        gameOverScoreText.setVisible(false);
+        gameOverScoreText.setVisible(true);
         highScoreText.setVisible(false);
         restartText.setVisible(false);
         menuText.setVisible(false);
 
         messageText.setText("Ready To Fly?");
-        messageText.setLayoutX(314);
-        messageText.setLayoutY(130);
+        messageText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 42));
+        messageText.setWrappingWidth(420);
+        messageText.setTextAlignment(TextAlignment.CENTER);
+        messageText.setLayoutX(310);
+        messageText.setLayoutY(134);
         messageText.setVisible(true);
-
-        subMessageText.setText(currentPlayer == null
-                ? "Create an account or login, then press Start Game."
-                : "Press Start Game or SPACE to begin.");
-        subMessageText.setLayoutX(185);
-        subMessageText.setLayoutY(165);
-        subMessageText.setVisible(true);
-
-        mainMenuPane.setVisible(true);
-        leaderboardPane.setVisible(false);
 
         if (currentPlayer == null) {
             mainMenuPane.showLoggedOutState();
             playerText.setText("PLAYER\nNONE");
+            gameOverScoreText.setText("Create an account or login, then press Start Game.");
         } else {
             mainMenuPane.showLoggedInState(currentPlayer);
             playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
+            gameOverScoreText.setText("Press Start Game or SPACE to begin.");
         }
+        gameOverScoreText.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 21));
+        gameOverScoreText.setWrappingWidth(500);
+        gameOverScoreText.setTextAlignment(TextAlignment.CENTER);
+        gameOverScoreText.setLayoutX(250);
+        gameOverScoreText.setLayoutY(182);
+        gameOverScoreText.setFill(Color.rgb(231, 248, 255));
+        gameOverScoreText.setStroke(Color.rgb(9, 28, 48, 0.6));
+        gameOverScoreText.setStrokeWidth(1.0);
+
+        mainMenuPane.setVisible(true);
+        leaderboardPane.setVisible(false);
+        subMessageText.setVisible(false);
 
         requestFocus();
     }
@@ -315,13 +337,14 @@ public class GamePane extends Pane {
 
         scoreText.setVisible(false);
         playerText.setVisible(false);
+        gameOverOverlay.setVisible(false);
+        gameOverPanel.setVisible(false);
+        messageText.setVisible(false);
         gameOverScoreText.setVisible(false);
         highScoreText.setVisible(false);
         restartText.setVisible(false);
         menuText.setVisible(false);
-
-        messageText.setText("");
-        subMessageText.setText("");
+        subMessageText.setVisible(false);
         requestFocus();
     }
 
@@ -351,14 +374,27 @@ public class GamePane extends Pane {
         leaderboardPane.setVisible(false);
         messageText.setVisible(false);
         subMessageText.setVisible(false);
+        gameOverScoreText.setVisible(false);
 
+        scoreText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 24));
         scoreText.setText("SCORE\n0");
+        scoreText.setLayoutX(36);
+        scoreText.setLayoutY(54);
+        scoreText.setFill(Color.rgb(255, 240, 131));
+        scoreText.setStroke(Color.rgb(10, 24, 44, 0.76));
+        scoreText.setStrokeWidth(1.9);
         scoreText.setVisible(true);
         hudPanel.setVisible(true);
         playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
+        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 15));
+        playerText.setLayoutX(36);
+        playerText.setLayoutY(112);
+        playerText.setFill(Color.rgb(230, 247, 255));
+        playerText.setStroke(Color.rgb(10, 24, 44, 0.56));
+        playerText.setStrokeWidth(1.0);
         playerText.setVisible(true);
+        gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
-        gameOverScoreText.setVisible(false);
         highScoreText.setVisible(false);
         restartText.setVisible(false);
         menuText.setVisible(false);
@@ -379,22 +415,73 @@ public class GamePane extends Pane {
             gameResultRecorded = true;
         }
 
-        messageText.setText("GAME OVER");
-        messageText.setLayoutX(332);
-        messageText.setLayoutY(186);
-        messageText.setVisible(true);
-        subMessageText.setText("Thread the next gap and keep the rhythm.");
-        subMessageText.setLayoutX(278);
-        subMessageText.setLayoutY(214);
-        subMessageText.setVisible(true);
-
+        gameOverOverlay.setVisible(true);
         gameOverPanel.setVisible(true);
+
+        messageText.setText("GAME OVER");
+        messageText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 56));
+        messageText.setWrappingWidth(440);
+        messageText.setTextAlignment(TextAlignment.CENTER);
+        messageText.setLayoutX(280);
+        messageText.setLayoutY(184);
+        messageText.setFill(Color.rgb(30, 44, 88));
+        messageText.setStroke(Color.rgb(255, 255, 255, 0.42));
+        messageText.setStrokeWidth(1.3);
+        messageText.setVisible(true);
+
         gameOverScoreText.setText("SCORE\n" + score);
+        gameOverScoreText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 34));
+        gameOverScoreText.setWrappingWidth(360);
+        gameOverScoreText.setTextAlignment(TextAlignment.CENTER);
+        gameOverScoreText.setLayoutX(320);
+        gameOverScoreText.setLayoutY(278);
+        gameOverScoreText.setFill(Color.rgb(18, 44, 92));
+        gameOverScoreText.setStroke(Color.rgb(255, 255, 255, 0.3));
+        gameOverScoreText.setStrokeWidth(1.3);
+
         highScoreText.setText("BEST SCORE\n" + (currentPlayer == null ? 0 : currentPlayer.getHighestScore()));
+        highScoreText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 30));
+        highScoreText.setWrappingWidth(360);
+        highScoreText.setTextAlignment(TextAlignment.CENTER);
+        highScoreText.setLayoutX(320);
+        highScoreText.setLayoutY(372);
+        highScoreText.setFill(Color.rgb(18, 44, 92));
+        highScoreText.setStroke(Color.rgb(255, 255, 255, 0.28));
+        highScoreText.setStrokeWidth(1.2);
+
+        restartText.setText("PRESS R TO RESTART");
+        restartText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 22));
+        restartText.setWrappingWidth(400);
+        restartText.setTextAlignment(TextAlignment.CENTER);
+        restartText.setLayoutX(300);
+        restartText.setLayoutY(470);
+        restartText.setFill(Color.rgb(88, 60, 28));
+        restartText.setStroke(Color.rgb(255, 255, 255, 0.24));
+        restartText.setStrokeWidth(1.0);
+
+        menuText.setText("PRESS M FOR MAIN MENU");
+        menuText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 22));
+        menuText.setWrappingWidth(400);
+        menuText.setTextAlignment(TextAlignment.CENTER);
+        menuText.setLayoutX(300);
+        menuText.setLayoutY(510);
+        menuText.setFill(Color.rgb(88, 60, 28));
+        menuText.setStroke(Color.rgb(255, 255, 255, 0.24));
+        menuText.setStrokeWidth(1.0);
+
         gameOverScoreText.setVisible(true);
         highScoreText.setVisible(true);
         restartText.setVisible(true);
         menuText.setVisible(true);
+        subMessageText.setVisible(false);
+
+        gameOverOverlay.toFront();
+        gameOverPanel.toFront();
+        messageText.toFront();
+        gameOverScoreText.toFront();
+        highScoreText.toFront();
+        restartText.toFront();
+        menuText.toFront();
     }
 
     private void movePipes() {
@@ -435,13 +522,15 @@ public class GamePane extends Pane {
         hudPanel.toFront();
         scoreText.toFront();
         playerText.toFront();
-        messageText.toFront();
-        subMessageText.toFront();
-        gameOverPanel.toFront();
-        gameOverScoreText.toFront();
-        highScoreText.toFront();
-        restartText.toFront();
-        menuText.toFront();
+        if (currentScreen == Screen.GAME_OVER) {
+            gameOverOverlay.toFront();
+            gameOverPanel.toFront();
+            messageText.toFront();
+            gameOverScoreText.toFront();
+            highScoreText.toFront();
+            restartText.toFront();
+            menuText.toFront();
+        }
     }
 
     private double chooseGapHeight() {
