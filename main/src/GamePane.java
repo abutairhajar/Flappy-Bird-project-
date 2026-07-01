@@ -197,8 +197,8 @@ public class GamePane extends Pane {
                 gameOverOverlay, gameOverPanel, scoreText, playerText, messageText, subMessageText,
                 gameOverScoreText, highScoreText, restartText, menuText);
 
-        mainMenuPane.setLayoutX((width - 388) / 2.0);
-        mainMenuPane.setLayoutY(110);
+        mainMenuPane.setLayoutX((width - 362) / 2.0);
+        mainMenuPane.setLayoutY(116);
         leaderboardPane.setLayoutX((width - 552) / 2.0);
         leaderboardPane.setLayoutY(112);
         getChildren().addAll(mainMenuPane, leaderboardPane);
@@ -255,8 +255,8 @@ public class GamePane extends Pane {
     private void configureMenuPlayerCard() {
         hudPanel.setX(18);
         hudPanel.setY(18);
-        hudPanel.setWidth(258);
-        hudPanel.setHeight(86);
+        hudPanel.setWidth(246);
+        hudPanel.setHeight(82);
         hudPanel.setVisible(true);
         hudDivider.setVisible(false);
         hudPanel.setArcWidth(28);
@@ -274,15 +274,15 @@ public class GamePane extends Pane {
         scoreText.setVisible(false);
 
         playerIconText.setText("\uD83D\uDC64");
-        playerIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 23));
-        playerIconText.setLayoutX(36);
-        playerIconText.setLayoutY(70);
-        playerIconText.setFill(Color.rgb(79, 196, 255));
+        playerIconText.setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 22));
+        playerIconText.setLayoutX(34);
+        playerIconText.setLayoutY(67);
+        playerIconText.setFill(Color.rgb(96, 206, 255));
         playerIconText.setVisible(true);
 
-        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 20));
-        playerText.setLayoutX(82);
-        playerText.setLayoutY(70);
+        playerText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 19));
+        playerText.setLayoutX(76);
+        playerText.setLayoutY(67);
         playerText.setFill(Color.rgb(255, 228, 103));
         playerText.setStroke(Color.rgb(8, 24, 48, 0.62));
         playerText.setStrokeWidth(1.0);
