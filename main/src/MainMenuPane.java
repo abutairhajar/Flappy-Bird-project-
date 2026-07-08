@@ -22,7 +22,7 @@ public class MainMenuPane extends VBox {
     private final Button startGameButton = new Button("Start Game");
     private final Button leaderboardButton = new Button("Leaderboard");
     private final Button exitButton = new Button("Exit");
-    private final Text accentText = new Text("★  ★  ★");
+    private final Text accentText = new Text("\u2605  \u2605  \u2605");
 
     public MainMenuPane() {
         setSpacing(13);
@@ -54,7 +54,7 @@ public class MainMenuPane extends VBox {
         titleShadow.setOffsetY(6);
         titleText.setEffect(titleShadow);
 
-        accentText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 14));
+        accentText.setFont(Font.font("Segoe UI Symbol", FontWeight.BLACK, 14));
         accentText.setFill(Color.rgb(255, 203, 55));
         accentText.setStroke(Color.rgb(110, 62, 0, 0.42));
         accentText.setStrokeWidth(0.8);
@@ -65,11 +65,11 @@ public class MainMenuPane extends VBox {
         statusText.setTextAlignment(TextAlignment.CENTER);
         statusText.setOpacity(0.94);
 
-        styleButton(createAccountButton, "#ffd654", "#ff9e11", "#ffffff", "#c46a00", "✚");
-        styleButton(loginButton, "#43b8ff", "#1178ff", "#ffffff", "#0950b0", "➜");
-        styleButton(startGameButton, "#86df27", "#39a811", "#ffffff", "#1d7900", "▶");
-        styleButton(leaderboardButton, "#b66cff", "#7431db", "#ffffff", "#5220a7", "★");
-        styleButton(exitButton, "#ff6a54", "#dc1f1f", "#ffffff", "#a81616", "↩");
+        styleButton(createAccountButton, "#ffd654", "#ff9e11", "#ffffff", "#c46a00", "\u271A");
+        styleButton(loginButton, "#43b8ff", "#1178ff", "#ffffff", "#0950b0", "\u27A4");
+        styleButton(startGameButton, "#86df27", "#39a811", "#ffffff", "#1d7900", "\u25B6");
+        styleButton(leaderboardButton, "#b66cff", "#7431db", "#ffffff", "#5220a7", "\u2605");
+        styleButton(exitButton, "#ff6a54", "#dc1f1f", "#ffffff", "#a81616", "\u21A9");
         startGameButton.setDisable(true);
 
         getChildren().addAll(
