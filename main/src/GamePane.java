@@ -390,36 +390,19 @@ public class GamePane extends Pane {
         configureMenuPlayerCard();
         gameOverOverlay.setVisible(false);
         gameOverPanel.setVisible(false);
-        gameOverScoreText.setVisible(true);
+        messageText.setVisible(false);
+        gameOverScoreText.setVisible(false);
         highScoreText.setVisible(false);
         restartText.setVisible(false);
         menuText.setVisible(false);
 
-        messageText.setText("Ready To Fly?");
-        messageText.setFont(Font.font("Segoe UI", FontWeight.BLACK, 42));
-        messageText.setWrappingWidth(420);
-        messageText.setTextAlignment(TextAlignment.CENTER);
-        messageText.setLayoutX(310);
-        messageText.setLayoutY(134);
-        messageText.setVisible(true);
-
         if (currentPlayer == null) {
             mainMenuPane.showLoggedOutState();
             playerText.setText("PLAYER\nNONE");
-            gameOverScoreText.setText("Create an account or login, then press Start Game.");
         } else {
             mainMenuPane.showLoggedInState(currentPlayer);
             playerText.setText("PLAYER\n" + currentPlayer.getName().toUpperCase());
-            gameOverScoreText.setText("Press Start Game or SPACE to begin.");
         }
-        gameOverScoreText.setFont(Font.font("Segoe UI", FontWeight.EXTRA_BOLD, 21));
-        gameOverScoreText.setWrappingWidth(500);
-        gameOverScoreText.setTextAlignment(TextAlignment.CENTER);
-        gameOverScoreText.setLayoutX(250);
-        gameOverScoreText.setLayoutY(182);
-        gameOverScoreText.setFill(Color.rgb(231, 248, 255));
-        gameOverScoreText.setStroke(Color.rgb(9, 28, 48, 0.6));
-        gameOverScoreText.setStrokeWidth(1.0);
 
         mainMenuPane.setVisible(true);
         leaderboardPane.setVisible(false);
