@@ -10,24 +10,30 @@ import java.util.List;
 public class PlayerManager {
 
     // =====================================================
-    // PLAYER STORAGE
+    // UI AND DESIGN
+    // =====================================================
+
+    // This manager has no visual UI code.
+
+    // =====================================================
+    // USER INPUT AND CONTROLS
+    // =====================================================
+
+    // Login input is collected by GamePane and checked here.
+
+    // =====================================================
+    // LOGIC AND BEHAVIOR
     // =====================================================
 
     private final Path playersFile;
     private final ArrayList<Player> players = new ArrayList<>();
 
-    // =====================================================
-    // PLAYER INITIALIZATION
-    // =====================================================
-
+    // Stores the file path used for player data.
     public PlayerManager(Path playersFile) {
         this.playersFile = playersFile;
     }
 
-    // =====================================================
-    // SAVE / LOAD SCORE
-    // =====================================================
-
+    // Loads all saved players from the file.
     public void loadPlayers() {
         players.clear();
 
@@ -46,6 +52,7 @@ public class PlayerManager {
         }
     }
 
+    // Saves all players to the file.
     public void savePlayers() {
         try {
             ArrayList<String> lines = new ArrayList<>();
@@ -58,18 +65,12 @@ public class PlayerManager {
         }
     }
 
-    // =====================================================
-    // PLAYER DATA
-    // =====================================================
-
+    // Returns a copy of all loaded players.
     public List<Player> getPlayers() {
         return new ArrayList<>(players);
     }
 
-    // =====================================================
-    // PLAYER LOGIN
-    // =====================================================
-
+    // Creates and saves a player when the name and ID are unused.
     public Player createPlayer(String name, String idNumber, String password) {
         if (findByName(name) != null) {
             return null;
@@ -84,6 +85,7 @@ public class PlayerManager {
         return player;
     }
 
+    // Finds a player with matching login details.
     public Player login(String name, String password) {
         Player player = findByName(name);
         if (player != null && player.getPassword().equals(password)) {
@@ -92,10 +94,7 @@ public class PlayerManager {
         return null;
     }
 
-    // =====================================================
-    // PLAYER VALIDATION
-    // =====================================================
-
+    // Finds a player by name.
     public Player findByName(String name) {
         for (Player player : players) {
             if (player.getName().equalsIgnoreCase(Player.clean(name))) {
@@ -105,6 +104,7 @@ public class PlayerManager {
         return null;
     }
 
+    // Finds a player by ID number.
     public Player findByIdNumber(String idNumber) {
         for (Player player : players) {
             if (player.getIdNumber().equalsIgnoreCase(Player.clean(idNumber))) {
@@ -114,10 +114,7 @@ public class PlayerManager {
         return null;
     }
 
-    // =====================================================
-    // LEADERBOARD
-    // =====================================================
-
+    // Returns players sorted by highest score.
     public List<Player> getTopPlayers() {
         ArrayList<Player> sorted = new ArrayList<>(players);
         sorted.sort(Comparator.comparingInt(Player::getHighestScore).reversed());

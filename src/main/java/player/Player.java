@@ -6,7 +6,19 @@ import java.util.List;
 public class Player {
 
     // =====================================================
-    // PLAYER DATA
+    // UI AND DESIGN
+    // =====================================================
+
+    // This data class has no visual UI code.
+
+    // =====================================================
+    // USER INPUT AND CONTROLS
+    // =====================================================
+
+    // This data class has no direct input handlers.
+
+    // =====================================================
+    // LOGIC AND BEHAVIOR
     // =====================================================
 
     private final String name;
@@ -14,85 +26,62 @@ public class Player {
     private final String password;
     private int highestScore;
     private int gamesPlayed;
-    private int wins;
-    private int losses;
     private final ArrayList<Integer> scoreHistory;
 
-    // =====================================================
-    // PLAYER INITIALIZATION
-    // =====================================================
-
+    // Creates a new player with no saved scores yet.
     public Player(String name, String idNumber, String password) {
-        this(name, idNumber, password, 0, 0, 0, 0, new ArrayList<>());
+        this(name, idNumber, password, 0, 0, new ArrayList<>());
     }
 
+    // Creates a player from saved account and score data.
     public Player(String name, String idNumber, String password, int highestScore,
-                  int gamesPlayed, int wins, int losses, List<Integer> scoreHistory) {
+                  int gamesPlayed, List<Integer> scoreHistory) {
         this.name = clean(name);
         this.idNumber = clean(idNumber);
         this.password = clean(password);
         this.highestScore = highestScore;
         this.gamesPlayed = gamesPlayed;
-        this.wins = wins;
-        this.losses = losses;
         this.scoreHistory = new ArrayList<>(scoreHistory);
     }
 
-    // =====================================================
-    // PLAYER DATA ACCESS
-    // =====================================================
-
+    // Returns the player's display name.
     public String getName() {
         return name;
     }
 
+    // Returns the player's ID number.
     public String getIdNumber() {
         return idNumber;
     }
 
+    // Returns the player's password.
     public String getPassword() {
         return password;
     }
 
+    // Returns the player's best score.
     public int getHighestScore() {
         return highestScore;
     }
 
+    // Returns how many games the player has finished.
     public int getGamesPlayed() {
         return gamesPlayed;
     }
 
-    public int getWins() {
-        return wins;
-    }
-
-    public int getLosses() {
-        return losses;
-    }
-
+    // Returns a copy of the player's score history.
     public List<Integer> getScoreHistory() {
         return new ArrayList<>(scoreHistory);
     }
 
-    // =====================================================
-    // SCORE UPDATE
-    // =====================================================
-
-    public void recordGame(int score, boolean won) {
+    // Records a finished game and updates the best score.
+    public void recordGame(int score) {
         gamesPlayed++;
         highestScore = Math.max(highestScore, score);
         scoreHistory.add(score);
-        if (won) {
-            wins++;
-        } else {
-            losses++;
-        }
     }
 
-    // =====================================================
-    // SAVE / LOAD SCORE
-    // =====================================================
-
+    // Converts the player into one saved line.
     public String toLine() {
         StringBuilder history = new StringBuilder();
         for (int i = 0; i < scoreHistory.size(); i++) {
@@ -108,38 +97,24 @@ public class Player {
                 password,
                 String.valueOf(highestScore),
                 String.valueOf(gamesPlayed),
-                String.valueOf(wins),
-                String.valueOf(losses),
                 history.toString()
         );
     }
 
+    // Creates a player from one saved line.
     public static Player fromLine(String line) {
         String[] parts = line.split("\\|", -1);
 
         try {
-            if (parts.length >= 8) {
+            if (parts.length >= 6) {
                 return new Player(
                         parts[0],
                         parts[1],
                         parts[2],
                         Integer.parseInt(parts[3]),
                         Integer.parseInt(parts[4]),
-                        Integer.parseInt(parts[5]),
-                        Integer.parseInt(parts[6]),
-                        parseHistory(parts[7])
+                        parseHistory(parts[5])
                 );
-            }
-
-            // Backward compatibility with older saved formats:
-            // name|id|highest|games|history
-            if (parts.length >= 5) {
-                int highestScore = Integer.parseInt(parts[2]);
-                int gamesPlayed = Integer.parseInt(parts[3]);
-                List<Integer> history = parseHistory(parts[4]);
-                int wins = countWins(history);
-                int losses = Math.max(0, gamesPlayed - wins);
-                return new Player(parts[0], parts[1], parts[1], highestScore, gamesPlayed, wins, losses, history);
             }
         } catch (NumberFormatException exception) {
             return null;
@@ -148,10 +123,7 @@ public class Player {
         return null;
     }
 
-    // =====================================================
-    // PLAYER VALIDATION
-    // =====================================================
-
+    // Parses the saved score history list.
     private static List<Integer> parseHistory(String text) {
         ArrayList<Integer> history = new ArrayList<>();
         if (text == null || text.isEmpty()) {
@@ -167,16 +139,7 @@ public class Player {
         return history;
     }
 
-    private static int countWins(List<Integer> history) {
-        int wins = 0;
-        for (int score : history) {
-            if (score > 0) {
-                wins++;
-            }
-        }
-        return wins;
-    }
-
+    // Cleans text before it is stored in the players file.
     public static String clean(String text) {
         return text == null ? "" : text.replace("|", "").replace(",", "").trim();
     }

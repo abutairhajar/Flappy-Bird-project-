@@ -3,17 +3,12 @@ package pipes;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Group;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.LinearGradient;
-import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
 
 public class Pipe {
 
     // =====================================================
-    // PIPE APPEARANCE
+    // UI AND DESIGN
     // =====================================================
 
     private static final double PIPE_WIDTH = 112;
@@ -27,126 +22,65 @@ public class Pipe {
     private final Rectangle bottomCap;
 
     // =====================================================
-    // PIPE SCORING
+    // USER INPUT AND CONTROLS
+    // =====================================================
+
+    // Pipes have no direct input handlers.
+
+    // =====================================================
+    // LOGIC AND BEHAVIOR
     // =====================================================
 
     private boolean scored;
 
-    // =====================================================
-    // PIPE GENERATION
-    // =====================================================
-
+    // Creates a pipe pair with a gap at the requested position.
     public Pipe(double x, double gapY, double gapHeight, double windowHeight, double groundHeight) {
         view = new Group();
 
         double bottomPipeY = gapY + gapHeight;
         double bottomPipeHeight = windowHeight - groundHeight - bottomPipeY;
 
-        topBody = createPipeBody(x, 0, PIPE_WIDTH, gapY);
-        topCap = createPipeCap(x - CAP_OVERHANG, gapY - CAP_HEIGHT, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
+        topBody = PipeViewFactory.createPipeBody(x, 0, PIPE_WIDTH, gapY);
+        topCap = PipeViewFactory.createPipeCap(x - CAP_OVERHANG, gapY - CAP_HEIGHT, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
 
-        bottomBody = createPipeBody(x, bottomPipeY, PIPE_WIDTH, bottomPipeHeight);
-        bottomCap = createPipeCap(x - CAP_OVERHANG, bottomPipeY, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
+        bottomBody = PipeViewFactory.createPipeBody(x, bottomPipeY, PIPE_WIDTH, bottomPipeHeight);
+        bottomCap = PipeViewFactory.createPipeCap(x - CAP_OVERHANG, bottomPipeY, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
 
-        Rectangle topHighlight = createHighlight(x + 15, 8, Math.max(0, gapY - 18));
-        Rectangle bottomHighlight = createHighlight(x + 15, bottomPipeY + 8, Math.max(0, bottomPipeHeight - 18));
-        Rectangle topShadowBand = createShadowBand(x + 78, 0, Math.max(0, gapY));
-        Rectangle bottomShadowBand = createShadowBand(x + 78, bottomPipeY, Math.max(0, bottomPipeHeight));
+        Rectangle topHighlight = PipeViewFactory.createHighlight(x + 15, 8, Math.max(0, gapY - 18));
+        Rectangle bottomHighlight = PipeViewFactory.createHighlight(x + 15, bottomPipeY + 8, Math.max(0, bottomPipeHeight - 18));
+        Rectangle topShadowBand = PipeViewFactory.createShadowBand(x + 78, 0, Math.max(0, gapY));
+        Rectangle bottomShadowBand = PipeViewFactory.createShadowBand(x + 78, bottomPipeY, Math.max(0, bottomPipeHeight));
 
-        DropShadow shadow = new DropShadow();
-        shadow.setRadius(8);
-        shadow.setOffsetX(3);
-        shadow.setOffsetY(4);
-        shadow.setColor(Color.rgb(0, 70, 20, 0.32));
-        view.setEffect(shadow);
-
+        PipeViewFactory.applyPipeShadow(view);
         view.getChildren().addAll(topBody, topShadowBand, topHighlight, topCap, bottomBody, bottomShadowBand, bottomHighlight, bottomCap);
     }
 
-    // =====================================================
-    // PIPE APPEARANCE HELPERS
-    // =====================================================
-
-    private Rectangle createPipeBody(double x, double y, double width, double height) {
-        Rectangle rectangle = new Rectangle(x, y, width, height);
-        rectangle.setFill(new LinearGradient(
-                0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(0, 132, 98)),
-                new Stop(0.18, Color.rgb(80, 255, 181)),
-                new Stop(0.58, Color.rgb(18, 205, 134)),
-                new Stop(1, Color.rgb(0, 104, 84))
-        ));
-        rectangle.setStroke(Color.rgb(0, 80, 63));
-        rectangle.setStrokeWidth(4);
-        rectangle.setArcWidth(18);
-        rectangle.setArcHeight(18);
-        return rectangle;
-    }
-
-    private Rectangle createPipeCap(double x, double y, double width, double height) {
-        Rectangle rectangle = new Rectangle(x, y, width, height);
-        rectangle.setFill(new LinearGradient(
-                0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(0, 116, 90)),
-                new Stop(0.2, Color.rgb(116, 255, 194)),
-                new Stop(0.72, Color.rgb(34, 216, 149)),
-                new Stop(1, Color.rgb(0, 108, 83))
-        ));
-        rectangle.setStroke(Color.rgb(0, 84, 66));
-        rectangle.setStrokeWidth(4);
-        rectangle.setArcWidth(20);
-        rectangle.setArcHeight(20);
-        return rectangle;
-    }
-
-    private Rectangle createHighlight(double x, double y, double height) {
-        Rectangle rectangle = new Rectangle(x, y, 18, height);
-        rectangle.setFill(Color.rgb(210, 255, 237, 0.48));
-        rectangle.setArcWidth(10);
-        rectangle.setArcHeight(10);
-        return rectangle;
-    }
-
-    private Rectangle createShadowBand(double x, double y, double height) {
-        Rectangle rectangle = new Rectangle(x, y, 14, height);
-        rectangle.setFill(Color.rgb(0, 84, 66, 0.18));
-        rectangle.setArcWidth(10);
-        rectangle.setArcHeight(10);
-        return rectangle;
-    }
-
-    // =====================================================
-    // PIPE MOVEMENT
-    // =====================================================
-
+    // Moves the pipe pair to the left.
     public void move(double speed) {
         view.setLayoutX(view.getLayoutX() - speed);
     }
 
-    // =====================================================
-    // PIPE POSITION
-    // =====================================================
-
+    // Checks whether the pipe has moved off the left side.
     public boolean isOffScreen() {
         return getRightEdge() < -40;
     }
 
+    // Returns the right edge of the pipe pair.
     public double getRightEdge() {
         return view.getBoundsInParent().getMaxX();
     }
 
+    // Returns the left edge of the pipe pair.
     public double getLeftEdge() {
         return view.getBoundsInParent().getMinX();
     }
 
+    // Returns the JavaFX view for the pipe pair.
     public Group getView() {
         return view;
     }
 
-    // =====================================================
-    // PIPE COLLISION
-    // =====================================================
-
+    // Checks whether the bird hit any solid pipe part.
     public boolean collides(Bounds birdBounds) {
         return birdBounds.intersects(getSolidBounds(topBody))
                 || birdBounds.intersects(getSolidBounds(topCap))
@@ -154,6 +88,7 @@ public class Pipe {
                 || birdBounds.intersects(getSolidBounds(bottomCap));
     }
 
+    // Converts one pipe rectangle to scene collision bounds.
     private Bounds getSolidBounds(Rectangle rectangle) {
         return new BoundingBox(
                 rectangle.getX() + view.getLayoutX(),
@@ -163,14 +98,12 @@ public class Pipe {
             );
     }
 
-    // =====================================================
-    // PIPE SCORING
-    // =====================================================
-
+    // Checks whether this pipe pair should award one point.
     public boolean isPassedBy(double birdTrailingEdge) {
         return !scored && getRightEdge() < birdTrailingEdge;
     }
 
+    // Marks this pipe pair so it cannot score again.
     public void markScored() {
         scored = true;
     }

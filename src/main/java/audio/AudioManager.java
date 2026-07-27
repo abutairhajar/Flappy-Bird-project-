@@ -10,38 +10,34 @@ import java.net.URL;
 public class AudioManager {
 
     // =====================================================
-    // AUDIO CONTROL
+    // UI AND DESIGN
     // =====================================================
 
+    // Audio file names must match the resources in src/main/resources/sounds.
     private static final boolean AUDIO_ENABLED = true;
     private static final String MENU_MUSIC_FILE = "number 1.mp3";
     private static final String GAMEPLAY_MUSIC_FILE = "number 2.mp3";
 
-    // =====================================================
-    // MENU MUSIC
-    // =====================================================
-
     private final MediaPlayer menuMusicPlayer;
-
-    // =====================================================
-    // GAMEPLAY MUSIC
-    // =====================================================
-
     private final MediaPlayer gameplayMusicPlayer;
 
     // =====================================================
-    // AUDIO FILE PATHS
+    // USER INPUT AND CONTROLS
     // =====================================================
 
+    // Audio is controlled by screen-state methods in GamePane.
+
+    // =====================================================
+    // LOGIC AND BEHAVIOR
+    // =====================================================
+
+    // Loads the menu and gameplay music players.
     public AudioManager() {
         menuMusicPlayer = createSoundPlayer(MENU_MUSIC_FILE, true);
         gameplayMusicPlayer = createSoundPlayer(GAMEPLAY_MUSIC_FILE, true);
     }
 
-    // =====================================================
-    // MENU MUSIC
-    // =====================================================
-
+    // Starts the menu music loop and stops gameplay music.
     public void playMenuMusic() {
         if (!AUDIO_ENABLED) {
             return;
@@ -50,10 +46,7 @@ public class AudioManager {
         playExclusiveLoop(menuMusicPlayer, gameplayMusicPlayer);
     }
 
-    // =====================================================
-    // GAMEPLAY MUSIC
-    // =====================================================
-
+    // Starts the gameplay music loop and stops menu music.
     public void playGameplayMusic() {
         if (!AUDIO_ENABLED) {
             return;
@@ -62,28 +55,7 @@ public class AudioManager {
         playExclusiveLoop(gameplayMusicPlayer, menuMusicPlayer);
     }
 
-    // =====================================================
-    // SCORE SOUND
-    // =====================================================
-
-    // No score sound is currently used by the game.
-
-    // =====================================================
-    // JUMP SOUND
-    // =====================================================
-
-    // No jump sound is currently used by the game.
-
-    // =====================================================
-    // COLLISION SOUND
-    // =====================================================
-
-    // No collision sound is currently used by the game.
-
-    // =====================================================
-    // AUDIO CONTROL
-    // =====================================================
-
+    // Stops every active sound player.
     public void stopAllSounds() {
         if (!AUDIO_ENABLED) {
             return;
@@ -93,10 +65,7 @@ public class AudioManager {
         stopGameplayMusic();
     }
 
-    // =====================================================
-    // AUDIO FILE PATHS
-    // =====================================================
-
+    // Creates a media player for one sound file.
     private MediaPlayer createSoundPlayer(String fileName, boolean loop) {
         String source = getSoundSource(fileName);
         if (source == null) {
@@ -114,6 +83,7 @@ public class AudioManager {
         }
     }
 
+    // Finds a sound file from resources or the development folder.
     private String getSoundSource(String fileName) {
         URL resource = getClass().getResource("/sounds/" + fileName);
         if (resource != null) {
@@ -134,10 +104,7 @@ public class AudioManager {
         return null;
     }
 
-    // =====================================================
-    // AUDIO CONTROL
-    // =====================================================
-
+    // Plays a looping media player from the beginning.
     private void playLoop(MediaPlayer player) {
         if (player == null || player.getStatus() == MediaPlayer.Status.PLAYING) {
             return;
@@ -147,19 +114,23 @@ public class AudioManager {
         player.play();
     }
 
+    // Plays one loop while stopping the other loop.
     private void playExclusiveLoop(MediaPlayer playerToPlay, MediaPlayer playerToStop) {
         stopPlayer(playerToStop);
         playLoop(playerToPlay);
     }
 
+    // Stops and rewinds the menu music.
     private void stopMenuMusic() {
         stopPlayer(menuMusicPlayer);
     }
 
+    // Stops and rewinds the gameplay music.
     private void stopGameplayMusic() {
         stopPlayer(gameplayMusicPlayer);
     }
 
+    // Stops and rewinds a media player when it exists.
     private void stopPlayer(MediaPlayer player) {
         if (player != null) {
             player.stop();
